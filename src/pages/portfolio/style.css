@@ -1,174 +1,73 @@
-/* Portfolio Page Styles */
-.portfolio-header {
-    padding-top: 3rem;
+/* ── Portfolio (paper kit + pixel frames) ────────────────────────────── */
+.pf-body {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+  box-sizing: border-box;
 }
-  
-.t_border {
-    width: 50%;
+
+/* tag filter: pixel chips, the active one in ink */
+.pf-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
-  
-.portfolio-item-wrapper {
-    position: relative;
-    overflow: hidden;
+
+.pf-filter {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font: var(--t-ui);
+  color: #1f2018;
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  background: none;
+  transition: translate 0.12s steps(2, end);
 }
-  
-.portfolio-image {
-    width: 100%;
-    transition: transform 0.5s ease;
+
+.pf-filter:hover {
+  translate: -2px -2px;
+  border-image: var(--pf-smh2) var(--geo-sm2);
 }
-  
-.portfolio-item-wrapper:hover .portfolio-image {
-    transform: scale(1.1);
+
+.pf-filter.is-on { color: #ffffff; }
+
+/* one card size: 1, 2 or 3 equal columns, capped so cards stay card-
+   shaped. The gaps leave room for a card's side and tilt. */
+.pf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px 40px;
+  max-width: 400px;
+  margin: 0 auto;
 }
-  
-.portfolio-item-content {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 20px;
-    background: rgba(0, 0, 0, 0.5); /* Semi-transparent overlay */
-    color: #ffffff;
-    opacity: 0;
-    transition: opacity 0.5s ease;
+
+@media (min-width: 700px) {
+  .pf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 800px;
+  }
 }
-  
-.portfolio-item-wrapper:hover .portfolio-item-content {
-    opacity: 1;
+
+@media (min-width: 1100px) {
+  .pf-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: none;
+  }
 }
-  
-/* Ghost button (from earlier) */
+
+.pf-cell { min-width: 0; }
+
+.t_border { width: 50%; }
+
+/* Ghost button (used by older markup) */
 .btn-ghost {
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.75rem;
-    border: 1px solid;
-    text-decoration: none;
-    display: inline-block;
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
-  }
-
-  .btn-ghost:hover {
-    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
-    transform: translateY(-1px);
-    background: rgba(0, 0, 0, 0.1);
-  }
-  
-  /* Optional shape presets for the figure */
-  /* .fig-clip { default rounded-rectangle already applied inline via border-radius */
-    /* aspect-ratio set inline in JSX for broad support */
-  /* } */
-  
-  /* Make it a perfect circle (use with square ratio: 1 / 1) */
-  .fig-clip.circle {
-    border-radius: 9999px;
-    overflow: hidden;
-  }
-  
-  /* Hexagon option (keeps a unified look, needs 1:1 ratio) */
-  .fig-clip.hex {
-    clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0% 50%);
-    overflow: hidden;
-  }
-  
-  /* Super-rounded “pill” look for 4:3 images */
-  .fig-clip.pill {
-    border-radius: 2rem;
-    overflow: hidden;
-  }
-  
-  /* 3D core */
-.card-container {
-    width: 100%;
-    height: 100%;
-    perspective: 1000px;
-  }
-  .card-tilt {
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    transition: transform 180ms ease;
-    will-change: transform;
-  }
-  .card-body {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-  
-    /* Equal height + look */
-    min-height: 460px;               /* make all cards same baseline height */
-    background: #f5f5f5;             /* light bg */
-    border: 1px solid;
-    border-radius: 12px;
-    padding: 24px;
-    position: relative;
-  
-    /* 3D children keep depth */
-    transform-style: preserve-3d;
-  }
-  .card-item {
-    transition: transform 180ms ease;
-    will-change: transform;
-    transform-style: preserve-3d;
-  }
-  
-  /* Figure block: consistent image height via aspect-ratio */
-  .card-figure { width: 100%; margin-top: 16px; }
-  .card-figure-box {
-    width: 100%;
-    border-radius: 12px;
-    overflow: hidden;
-  }
-  .card-figure-img { width: 100%; height: 100%; display: block; }
-  .card-figure-img.cover { object-fit: cover; }
-  .card-figure-img.contain { object-fit: contain; background: #fff; }
-  
-  /* Footer pinned to bottom */
-  .card-footer {
-    margin-top: auto;         /* pushes footer to bottom */
-    display: flex;
-    justify-content: flex-end;
-    width: 100%;
-  }
-  
-  /* Optional dark scheme (auto via OS) */
-  @media (prefers-color-scheme: dark) {
-    .card-body {
-      background: #0a0a0a;
-      border-color: rgba(255,255,255,.2);
-      color: #f6f6f6;
-    }
-  }
-  
-  /* Helper if you want a subtle hover shadow */
-  .card-body:hover {
-    box-shadow: 0 16px 40px rgba(0,0,0,.15);
-  }
-  
-  /* Masonry Grid Layout */
-.masonry-grid {
-    column-count: 1;
-    column-gap: 1.5rem;
-}
-
-@media (min-width: 768px) {
-    .masonry-grid {
-        column-count: 2;
-    }
-}
-
-@media (min-width: 1200px) {
-    .masonry-grid {
-        column-count: 3;
-    }
-}
-
-.masonry-item {
-    break-inside: avoid;
-    margin-bottom: 1.5rem;
-    /* Ensure 3D context is preserved if needed, though break-inside usually handles the block */
+  display: inline-block;
+  padding: 6px 14px;
+  font: var(--t-ui);
+  text-decoration: none;
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  background: none;
 }

@@ -1,52 +1,30 @@
 import React from 'react';
+import { PxIcon } from '../PxIcon';
+import './retro.css';
 
-export const RetroWindow = ({ title, children, style, className, onClose }) => {
+/**
+ * A pixel-art dialog window: notched frame with a hard shadow, a title bar
+ * in the label face, and either a drawn close button or the three window
+ * squares. Frames come from styles/pixel-ui.css + lib/pixelFrames.js.
+ */
+export const RetroWindow = ({ title, children, style, className = "", onClose }) => {
   return (
-    <div className={className} style={{
-      border: '2px solid #000',
-      boxShadow: '4px 4px 0px #000',
-      backgroundColor: '#fff',
-      fontFamily: 'monospace',
-      ...style
-    }}>
-      <div style={{
-        borderBottom: '2px solid #000',
-        padding: '8px',
-        background: '#eee',
-        fontWeight: 'bold',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        fontSize: '14px'
-      }}>
-        <span>{title}</span>
-        <div style={{ display: 'flex', gap: '4px' }}>
-            {onClose ? (
-              <button 
-                onClick={onClose}
-                style={{ 
-                  width: '20px', 
-                  height: '20px', 
-                  border: '1px solid #000', 
-                  background: '#ff5f57', 
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: 0,
-                  lineHeight: 1,
-                  zIndex: 1000,
-                  position: 'relative'
-                }}
-              >
-                ×
-              </button>
-            ) : (
-              <div style={{ width: '12px', height: '12px', border: '1px solid #000', background: '#fff' }}></div>
-            )}
-        </div>
+    <div className={`retro-window ${className}`} style={style}>
+      <div className="retro-window__bar">
+        <span className="retro-window__title">{title}</span>
+        {onClose ? (
+          <button type="button" className="retro-window__close" onClick={onClose} aria-label="Close">
+            <PxIcon name="close" />
+          </button>
+        ) : (
+          <span className="px-dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
       </div>
-      <div style={{ padding: '0', flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div className="retro-window__body">
         {children}
       </div>
     </div>

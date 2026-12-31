@@ -1,10 +1,37 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import './style.css';
 import { Helmet, HelmetProvider } from 'react-helmet-async';
-import { Container, Row, Col } from 'react-bootstrap';
 import { researchdata, meta } from '../../content_option';
+import { CountUp, DitherImage, PanelBar, PaperHeader, Reveal } from '../../components/paper';
+import { parseCitation } from '../research/lib/journals';
+import localCovers from './covers.json';
+import { PxIcon } from '../../components/PxIcon';
+
+const ME = "Yuxiang Dong";
+
+// Covers are served from small local copies (public/covers, made by
+// scripts/fetch-covers.js and listed in covers.json by original URL).
+// A paper added later without a local copy falls back to the image proxy.
+function coverSrc(url) {
+  if (!url) return null;
+  if (localCovers[url]) return `${process.env.PUBLIC_URL}/${localCovers[url]}`;
+  if (!/^https?:/.test(url)) return url;
+  const bare = url.replace(/^https?:\/\//, '');
+  return `https://wsrv.nl/?url=${encodeURIComponent(bare)}&w=240&h=320&fit=cover&bg=white&output=jpg`;
+}
+
+const Authors = ({ text }) => {
+  const parts = (text || '').split(ME);
+  return parts.map((p, i) => (
+    <React.Fragment key={i}>
+      {p}
+      {i < parts.length - 1 && <strong className="pp-me">{ME}</strong>}
+    </React.Fragment>
+  ));
+};
 
 function ResearchCard({
+  index,
   title,
   authors,
   date,
@@ -14,282 +41,125 @@ function ResearchCard({
   ditherThreshold = 128
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [ditheredImage, setDitheredImage] = useState(null);
-  const canvasRef = useRef(null);
-
-  // Generate dithered version of the cover image
-  useEffect(() => {
-    if (!coverImage) return;
-    
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-
-      // Set canvas size for cover image
-      const width = 120;
-      const height = 160;
-      canvas.width = width;
-      canvas.height = height;
-
-      // Draw image to canvas
-      ctx.drawImage(img, 0, 0, width, height);
-      
-      // Get image data
-      const imageData = ctx.getImageData(0, 0, width, height);
-      const { data } = imageData;
-
-      // Simple Atkinson dithering
-      const threshold = ditherThreshold;
-      
-      for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-          const idx = (y * width + x) * 4;
-          
-          // Convert to grayscale
-          const gray = Math.round(
-            0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]
-          );
-          
-          // Apply threshold
-          const newValue = gray > threshold ? 255 : 0;
-          const error = gray - newValue;
-
-          // Set the new pixel value
-          data[idx] = newValue;     // R
-          data[idx + 1] = newValue; // G
-          data[idx + 2] = newValue; // B
-          // Alpha remains unchanged
-
-          // Distribute error (Atkinson)
-          const errorFraction = error / 8;
-          
-          const distributeError = (dx, dy) => {
-            const nx = x + dx;
-            const ny = y + dy;
-            if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
-              const nIdx = (ny * width + nx) * 4;
-              data[nIdx] = Math.max(0, Math.min(255, data[nIdx] + errorFraction));
-              data[nIdx + 1] = Math.max(0, Math.min(255, data[nIdx + 1] + errorFraction));
-              data[nIdx + 2] = Math.max(0, Math.min(255, data[nIdx + 2] + errorFraction));
-            }
-          };
-
-          distributeError(1, 0);
-          distributeError(2, 0);
-          distributeError(-1, 1);
-          distributeError(0, 1);
-          distributeError(1, 1);
-          distributeError(0, 2);
-        }
-      }
-
-      ctx.putImageData(imageData, 0, 0);
-      try {
-        setDitheredImage(canvas.toDataURL());
-      } catch (e) {
-        console.warn("Canvas taint ignored, using original image", e);
-        setDitheredImage(coverImage);
-      }
-    };
-    img.onerror = () => {
-        // Fallback to original image if CORS fails or load fails
-        setDitheredImage(coverImage);
-    };
-    
-    // Use a CORS proxy to ensure we can read the pixels
-    // Only apply proxy if it's an http/https URL
-    if (coverImage.startsWith('http')) {
-        // Use wsrv.nl with resizing and stripped protocol to improve compatibility
-        const cleanUrl = coverImage.replace(/^https?:\/\//, '');
-        // Convert to jpg to avoid transparency issues and ensure consistent dithering
-        img.src = `https://wsrv.nl/?url=${encodeURIComponent(cleanUrl)}&w=120&h=160&fit=cover&output=jpg`;
-    } else {
-        img.src = coverImage;
-    }
-  }, [coverImage, ditherThreshold]);
+  const { journal, year, rest } = parseCitation(date);
+  const toggle = () => setIsExpanded((v) => !v);
 
   return (
-    <>
-      <canvas ref={canvasRef} style={{ display: "none" }} />
-      <div
-        style={{
-          border: "3px solid black",
-          background: "white",
-          marginBottom: "16px",
-          cursor: "pointer",
-        }}
-        onClick={() => setIsExpanded(!isExpanded)}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "row",
-            gap: "16px",
-            padding: "16px",
-          }}
-          className="research-card-container"
-        >
-          {/* Journal Cover */}
-          <div
-            style={{
-              width: "120px",
-              minWidth: "120px",
-              height: "160px",
-              border: "2px solid black",
-              background: "#f5f5f5",
-              overflow: "hidden",
-              flexShrink: 0,
-            }}
-            className="research-card-image"
-          >
-            {(ditheredImage || coverImage) && (
-              <img
-                src={ditheredImage || coverImage}
-                alt="Journal cover"
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  imageRendering: "pixelated", // Changed to pixelated for better dither look
-                }}
-              />
+    <Reveal
+      as="article"
+      className={`pp-panel pp-lift pp-dither-host pub-card${isExpanded ? ' is-open' : ''}`}
+      // the whole card toggles the abstract, except its links, buttons and the abstract itself
+      onClick={(e) => {
+        if (e.target.closest('a, button, .pub-card__abstract')) return;
+        toggle();
+      }}
+    >
+      <PanelBar label={`${String(index + 1).padStart(2, '0')} · ${journal}`}>
+        {year && <span className="pub-card__year">{year}</span>}
+      </PanelBar>
+      <div className="pub-card__body">
+        <div className="pub-card__cover">
+          {coverImage && (
+            <DitherImage
+              src={coverSrc(coverImage)}
+              alt={`Cover of ${journal}`}
+              width={120}
+              height={160}
+              threshold={ditherThreshold}
+              mode="hover"
+            />
+          )}
+        </div>
+
+        <div className="pub-card__text">
+          <h2 className="pub-card__title">{title}</h2>
+          <p className="pub-card__authors">
+            <Authors text={authors} />
+          </p>
+          <p className="pub-card__cite">
+            <em>{journal}</em>
+            {year ? `, ${year}` : ''}
+            {rest ? `, ${rest}` : ''}
+          </p>
+
+          <div className="pub-card__actions">
+            {abstract && (
+              <button type="button" className="pp-chip" aria-expanded={isExpanded} onClick={toggle}>
+                <PxIcon name={isExpanded ? 'caret-u' : 'caret-d'} />
+                {isExpanded ? 'Hide abstract' : 'Abstract'}
+              </button>
+            )}
+            {link && (
+              <a className="pp-btn pp-btn--solid pub-card__link" href={link} target="_blank" rel="noopener noreferrer">
+                Read full paper <PxIcon name="arrow-ne" />
+              </a>
             )}
           </div>
 
-          {/* Content */}
-          <div style={{ flex: 1, minWidth: 0 }} className="research-card-content">
-            <div
-              style={{
-                fontSize: "18px",
-                marginBottom: "8px",
-                wordWrap: "break-word",
-                overflowWrap: "break-word",
-                fontWeight: "bold",
-              }}
-            >
-              {title}
+          {isExpanded && abstract && (
+            <div className="pub-card__abstract">
+              <span className="pub-card__abstract-label">Abstract</span>
+              {abstract}
             </div>
-            <div
-              style={{
-                fontSize: "13px",
-                marginBottom: "6px",
-                wordWrap: "break-word",
-                overflowWrap: "break-word",
-              }}
-            >
-              {authors}
-            </div>
-            <div
-              style={{
-                fontSize: "13px",
-                opacity: 0.7,
-                marginBottom: "12px",
-                wordWrap: "break-word",
-                overflowWrap: "break-word",
-                fontStyle: "italic",
-              }}
-            >
-              {date}
-            </div>
-
-            {/* Abstract - shown when expanded */}
-            {isExpanded && (
-              <div
-                style={{
-                  fontSize: "13px",
-                  lineHeight: "1.5",
-                  marginTop: "12px",
-                  paddingTop: "12px",
-                  borderTop: "2px solid black",
-                  wordWrap: "break-word",
-                  overflowWrap: "break-word",
-                  textAlign: "justify",
-                }}
-                onClick={(e) => e.stopPropagation()} // Allow text selection without collapsing
-              >
-                <div style={{ marginBottom: "6px", opacity: 0.8, fontWeight: "bold" }}>
-                  Abstract:
-                </div>
-                {abstract}
-                {link && (
-                    <div style={{ marginTop: "10px" }}>
-                        <a href={link} target="_blank" rel="noopener noreferrer" style={{ color: "blue", textDecoration: "underline" }}>
-                            Read Full Paper &rarr;
-                        </a>
-                    </div>
-                )}
-              </div>
-            )}
-
-            {/* Expand indicator */}
-            <div
-              style={{
-                fontSize: "11px",
-                marginTop: "8px",
-                opacity: 0.6,
-              }}
-            >
-              {isExpanded ? "▲ Click to collapse" : "▼ Click to read abstract"}
-            </div>
-          </div>
+          )}
         </div>
       </div>
-      <style>{`
-        @media (max-width: 640px) {
-          .research-card-container {
-            flex-direction: column !important;
-            align-items: center;
-          }
-          .research-card-image {
-            width: 100% !important;
-            max-width: 200px !important;
-            height: auto !important;
-            aspect-ratio: 3/4;
-          }
-          .research-card-content {
-            width: 100%;
-          }
-        }
-      `}</style>
-    </>
+    </Reveal>
   );
 }
+
+const years = researchdata.map((d) => Number(parseCitation(d.date).year)).filter(Boolean);
+const span = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '';
+const firstAuthor = researchdata.filter((d) => (d.authors || '').trim().startsWith(ME)).length;
+const journals = new Set(researchdata.map((d) => parseCitation(d.date).journal)).size;
 
 export const Publications = () => {
   return (
     <HelmetProvider>
-      <Container className="About-header">
+      <div className="pp pub-page">
         <Helmet>
           <meta charSet="utf-8" />
           <title>Publications | {meta.title}</title>
           <meta name="description" content={meta.description} />
         </Helmet>
-        <Row className="mb-5 mt-3 pt-md-3">
-          <Col lg="8">
-            <h1 className="display-4 mb-4">Publications</h1>
-            <hr className="t_border my-4 ml-0 text-left" />
-          </Col>
-        </Row>
-        <div className="mb-5">
-        {researchdata.map((data, i) => (
-          <ResearchCard
-            key={i}
-            title={data.title}
-            authors={data.authors}
-            date={data.date}
-            abstract={data.abstract}
-            coverImage={data.img}
-            link={data.link}
-            ditherThreshold={data.ditherThreshold}
-          />
-        ))}
+
+        <PaperHeader
+          kicker={`PUBLICATIONS · ${researchdata.length} PAPERS · ${span}`}
+          title="Publications"
+          lines={["PUBLICATIONS"]}
+          meta="Journal articles · click a paper to read its abstract"
+        >
+          <div className="pp-stat">
+            <span className="pp-stat__value"><CountUp value={researchdata.length} /></span>
+            <span className="pp-stat__label">Papers</span>
+          </div>
+          <div className="pp-stat">
+            <span className="pp-stat__value"><CountUp value={firstAuthor} /></span>
+            <span className="pp-stat__label">First author</span>
+          </div>
+          <div className="pp-stat">
+            <span className="pp-stat__value"><CountUp value={journals} /></span>
+            <span className="pp-stat__label">Journals</span>
+          </div>
+        </PaperHeader>
+
+        <div className="pub-list">
+          {researchdata.map((data, i) => (
+            <ResearchCard
+              key={i}
+              index={i}
+              title={data.title}
+              authors={data.authors}
+              date={data.date}
+              abstract={data.abstract}
+              coverImage={data.img}
+              link={data.link}
+              ditherThreshold={data.ditherThreshold}
+            />
+          ))}
+          <p className="pub-eof">[ EOF ]</p>
         </div>
-      </Container>
+      </div>
     </HelmetProvider>
   );
 };

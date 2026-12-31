@@ -21,32 +21,29 @@
 }
 
 .stick_follow_icon p {
-    top: 70px;
-    left: -24px;
-    width: 68px;
-    height: 20px;
+    top: 104px;
+    left: -50px;
+    width: 120px;
+    height: 24px;
     color: var(--text-color);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.2;
+    font: 16px/24px 'PixelHead', monospace;
+    text-transform: uppercase;
     white-space: nowrap;
     position: relative;
-    transform: rotate( -90deg);
+    transform: rotate(-90deg);
 }
 
 .stick_follow_icon ul li {
-    display: block;
-    font-size: 12px;
-    text-align: center;
-    margin-bottom: 10px;
-    transition: all .3s;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
 }
 
 .stick_follow_icon p:after {
-    top: 9px;
+    top: 11px;
     right: -48px;
     width: 40px;
-    height: 1px;
+    height: 2px;
     content: "";
     display: block;
     position: absolute;
@@ -73,15 +70,43 @@
         white-space: nowrap;
         position: relative;
         transform: unset;
-        font-size: 17px;
-        margin-right: 65px;
+        margin-right: 64px;
     }
     .stick_follow_icon ul {
         margin-bottom: 20px;
     }
-    .stick_follow_icon ul li {
-        display: inline;
-        margin-bottom: 29px;
-        margin-right: 10px;
+    .stick_follow_icon ul {
+        display: flex;
+        align-items: center;
+        gap: 16px;
     }
+    .stick_follow_icon ul li { margin: 0; }
 }
+
+/* each profile as a pixel icon in the text colour (so it turns light on
+   the dark Research page); it lifts one pixel step on hover */
+.stick_follow_icon .px-social {
+    display: inline-flex;
+    color: var(--text-color);
+    transition: translate 0.12s steps(2, end);
+}
+
+.stick_follow_icon .px-social:hover,
+.stick_follow_icon .px-social:focus-visible {
+    color: #235d19;
+    translate: -2px -2px;
+}
+
+body:has(.rs-page) .stick_follow_icon .px-social:hover,
+body:has(.rs-page) .stick_follow_icon .px-social:focus-visible { color: var(--text-color-3); }
+
+/* a profile without an icon yet: a small notched pixel tag */
+.stick_follow_icon .px-chip {
+    justify-content: center;
+    min-width: 32px;
+    padding: 2px 4px;
+    color: var(--text-color);
+    text-transform: none;
+}
+
+.stick_follow_icon .px-chip:hover { color: var(--text-color-3); }

@@ -14,6 +14,10 @@
     box-shadow: unset;
 }
 
+/* the pixel menu / close icon steps a unit on hover */
+.menu__button .px-ico { transition: translate 0.12s steps(2, end); }
+.menu__button:hover .px-ico { translate: 0 -2px; }
+
 .menu__button svg {
     width: 2em;
     height: 2em;
@@ -22,16 +26,15 @@
 }
 
 .nav_ac {
-    padding: 5px 15px;
+    padding: 8px 16px;
     margin: 0;
     border: unset;
     background: var(--primary-color);
-    font-size: 1.25rem;
-    font-family: 'PixelHead';
+    font: 16px/32px 'PixelHead', monospace;
     color: var(--text-color-2);
-    line-height: 2;
-    height: 50px;
-    font-weight: bold;
+    height: 48px;
+    display: flex;
+    align-items: center;
     z-index: 1000;
 }
 
@@ -128,7 +131,7 @@
 .site__navigation .main__menu_ul li a {
     color: var(--text-color);
     display: block;
-    font-size: 2.5rem;
+    font: 32px/40px 'PixelHead', monospace;
     text-decoration: none;
 }
 
@@ -173,35 +176,53 @@
 
 .the_menu .menu_item>a {
     color: var(--text-color-2);
-    line-height: 1;
-    font-size: 2rem;
-    display: inline-block;
+    font: 32px/40px 'PixelHead', monospace;
+    display: inline-flex;
+    align-items: center;
     position: relative;
-    transition: color 250ms cubic-bezier(0, 0, 0.58, 1) 0s;
+    transition: color 0.15s steps(2, end);
     padding: 4px 0px;
     text-decoration: none;
-    font-family: 'PixelHead';
 }
 
 .the_menu .menu_item>a:hover {
     color: var(--text-color-3);
 }
 
+/* a stepped pixel pointer slides in before the hovered item */
+.the_menu .menu_item>a::before {
+    content: "";
+    width: 0;
+    height: 24px;
+    margin-right: 0;
+    background: currentColor;
+    clip-path: polygon(0 0, 4px 0, 4px 4px, 8px 4px, 8px 8px, 12px 8px, 12px 16px, 8px 16px, 8px 20px, 4px 20px, 4px 24px, 0 24px);
+    transition: width 0.15s steps(3, end), margin-right 0.15s steps(3, end);
+}
+
+.the_menu .menu_item>a:hover::before {
+    width: 12px;
+    margin-right: 16px;
+}
+
 @media (min-width: 768px) {
     .the_menu .menu_item>a {
-        font-size: 4.8vw;
+        font-size: 64px;
+        line-height: 72px;
     }
 }
 
 .menu_footer {
     bottom: 0;
-    font-family: Marcellus;
-    font-size: 14px;
+    font: 16px/24px 'PixelHead', monospace;
+    text-transform: uppercase;
     background: var(--primary-color);
 }
 
+.menu_links { flex-wrap: wrap; gap: 8px 0; }
+
 .menu_footer a {
     color: var(--text-color-2);
-    margin-right: 10px;
+    margin-right: 16px;
     text-decoration: none;
 }

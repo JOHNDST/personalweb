@@ -1,0 +1,260 @@
+/* ── pixel UI: type scale, frames and base components for the whole site ──
+   Pixel fonts are only crisp at whole multiples of their native size, so
+   every size here sits on that grid:
+     labels   16px  PixelHead   (the title face: window titles, kickers)
+     ui       16px  PixelHead2  (buttons, chips, values, dates)
+     body     16px  PixelNormal (24px lines)
+     section  32px  PixelHead
+     display  48 / 64px, or block letters (AsciiTitle)
+   Frames come from lib/pixelFrames.js (the images, per palette) and the
+   geometry tokens below. Spacing follows an 8px rhythm. */
+
+/* the 8px mono face of the Home city (one character per 8x8 cell) */
+@font-face {
+  font-family: "PixelMono8";
+  src: url("../fonts/PixelOperatorMono8.woff2") format("woff2"), url("../fonts/PixelOperatorMono8.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* an 8px face, only for tiny canvas captions at its native size */
+@font-face {
+  font-family: "PixelTiny";
+  src: url("../fonts/PixelOperator8.woff2") format("woff2"), url("../fonts/PixelOperator8.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+:root {
+  --t-label: 16px/24px "PixelHead", monospace;
+  --t-ui: 16px/16px "PixelHead2", monospace;
+  --t-body: 16px/24px "PixelNormal", monospace;
+  --t-section: 32px/40px "PixelHead", monospace;
+  --t-display: 48px/56px "PixelHead", monospace;
+
+  /* border-image geometry for each frame image (see lib/pixelFrames.js):
+     slices / widths / outset, for the 2-step (lg) and 1-step (sm) notch
+     at each shadow offset */
+  --geo-lg0: 6 fill / 6px / 0 stretch;
+  --geo-lg1: 6 8 8 6 fill / 6px 8px 8px 6px / 0 2px 2px 0 stretch;
+  --geo-lg2: 8 10 10 8 fill / 8px 10px 10px 8px / 0 4px 4px 0 stretch;
+  --geo-lg3: 10 12 12 10 fill / 10px 12px 12px 10px / 0 6px 6px 0 stretch;
+  --geo-sm0: 4 fill / 4px / 0 stretch;
+  --geo-sm1: 4 6 6 4 fill / 4px 6px 6px 4px / 0 2px 2px 0 stretch;
+  --geo-sm2: 6 8 8 6 fill / 6px 8px 8px 6px / 0 4px 4px 0 stretch;
+
+  /* the scale rule's drawing (.px-rule below); a theme sets its own */
+  --px-rule-bg:
+    linear-gradient(#4c4d46, #4c4d46) left 0 top 4px / 10px 2px no-repeat,
+    linear-gradient(#4c4d46, #4c4d46) left 4px top 0 / 2px 10px no-repeat,
+    linear-gradient(#4c4d46, #4c4d46) right 0 top 4px / 10px 2px no-repeat,
+    linear-gradient(#4c4d46, #4c4d46) right 4px top 0 / 2px 10px no-repeat,
+    linear-gradient(#bcbcba, #bcbcba) 0 4px / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, #bcbcba 0 2px, transparent 2px 64px) 4px 0 / calc(100% - 8px) 4px no-repeat,
+    repeating-linear-gradient(90deg, #bcbcba 0 2px, transparent 2px 16px) 4px 2px / calc(100% - 8px) 2px no-repeat;
+}
+
+/* ── type on the grid ────────────────────────────────────────────────── */
+/* No faked italic or bold: slanting or smearing a pixel font blurs it.
+   Bold text uses the real bold pixel face instead. */
+body { font-synthesis: none; }
+
+strong,
+b {
+  font-family: "PixelHead2", monospace;
+  font-weight: 400;
+}
+h1 { font-size: 48px; line-height: 56px; }
+h2 { font-size: 32px; line-height: 40px; }
+h3 { font-size: 32px; line-height: 40px; }
+h4,
+h5,
+h6 { font-size: 16px; line-height: 24px; }
+.display-4 { font-size: 64px; line-height: 64px; font-weight: 400; }
+
+/* ── frames ──────────────────────────────────────────────────────────── */
+.px-frame {
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* windows and panels keep their content one pixel unit off the line, so
+   flush title bars never cover the stepped inner corner */
+.px-window { padding: 2px; }
+
+.px-frame.px-flat { border-image: var(--pf-lg0) var(--geo-lg0); }
+
+.px-frame-sm {
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* lifts one unit on hover, its shadow growing (and turning to the accent) */
+.px-lift { transition: translate 0.14s steps(2, end); }
+
+.px-lift:hover,
+.px-lift:focus-within {
+  translate: -2px -2px;
+  border-image: var(--pf-lgh3) var(--geo-lg3);
+}
+
+/* ── buttons and chips ───────────────────────────────────────────────── */
+.px-btn,
+.px-btn:hover,
+.px-chip,
+.px-chip:hover { text-decoration: none; }
+
+.px-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font: var(--t-ui);
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition: translate 0.12s steps(2, end);
+}
+
+.px-btn:hover {
+  translate: -2px -2px;
+  border-image: var(--pf-lgh3) var(--geo-lg3);
+}
+
+.px-btn:active {
+  translate: 2px 2px;
+  border-image: var(--pf-lg1) var(--geo-lg1);
+}
+
+.px-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px;
+  font: var(--t-ui);
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition: translate 0.12s steps(2, end);
+}
+
+.px-chip:hover {
+  translate: -2px -2px;
+  border-image: var(--pf-smh2) var(--geo-sm2);
+}
+
+.px-chip:active {
+  translate: 2px 2px;
+  border-image: var(--pf-sm0) var(--geo-sm0);
+}
+
+/* ── labels with a pixel bullet (replaces the old "//" prefix) ───────── */
+.px-label {
+  font: var(--t-label);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* an 8x8 notched square, drawn, so it never falls back to a system font */
+.px-label::before,
+.px-bullet {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  vertical-align: 2px;
+  background: currentColor;
+  clip-path: polygon(2px 0, 6px 0, 6px 2px, 8px 2px, 8px 6px, 6px 6px, 6px 8px, 2px 8px, 2px 6px, 0 6px, 0 2px, 2px 2px);
+}
+
+.px-label--plain::before { content: none; }
+
+/* ── window title bar ────────────────────────────────────────────────── */
+.px-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  padding: 4px 8px 4px 10px;
+  font: var(--t-label);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  box-sizing: border-box;
+}
+
+/* window controls: three small notched squares, the first filled */
+.px-dots {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+}
+
+.px-dots i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(2px 0, 8px 0, 8px 2px, 10px 2px, 10px 8px, 8px 8px, 8px 10px, 2px 10px, 2px 8px, 0 8px, 0 2px, 2px 2px);
+  opacity: 0.35;
+}
+
+.px-dots i:first-child { opacity: 1; }
+
+/* ── pixel icons (components/PxIcon) ─────────────────────────────────── */
+.px-ico {
+  display: inline-block;
+  flex: none;
+  vertical-align: 0;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  image-rendering: pixelated;
+}
+
+/* ── scale rule: the site's divider ──────────────────────────────────────
+   A drafting scale between two crosshairs, like a sheet's registration
+   marks: a 2px line with a tick every 16px and a taller one every 64px.
+   Solid colours (ink at 30% and 80%, already mixed into the paper) so
+   overlapping marks never darken. The drawing is --px-rule-bg, so a
+   pseudo-element can be a rule too; it draws in from the left with
+   .px-rule--draw (on mount) or a parent's clip-path transition. */
+.px-rule {
+  display: block;
+  height: 10px;
+  pointer-events: none;
+  background: var(--px-rule-bg);
+}
+
+.px-rule--draw { animation: px-rule-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--rule-delay, 0.3s) backwards; }
+
+@keyframes px-rule-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px-lift,
+  .px-btn,
+  .px-chip { transition: none; }
+  .px-rule--draw { animation: none; }
+}

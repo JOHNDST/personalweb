@@ -1,12 +1,16 @@
-/* ── news page (turntable + frame-less large text) ── */
+/* ── news page: ASCII globe + a journal of entries ──
+   Peer reviews are the routine monthly log and stay quiet; papers, talks,
+   awards, tools and milestones are the highlights, drawn as framed cards
+   in their category's colour. Flat pixel UI, as on the other light pages:
+   notched frames (lib/pixelFrames.js), square nodes, no soft shadows. */
 .news-page {
   --news-paper:        #ffffff;
+  --news-panel:        #f2f2ec;
   --news-ink:          #1f2018;
   --news-subink:       #585952;
   --news-line:         rgba(31, 32, 24, 0.10);
   --news-accent:       #235d19;
   --news-accent-bright:#4a8f3a;
-  --news-highlight:    rgba(74, 143, 58, 0.18);
 
   --news-c-review:     #6b4f1d;
   --news-c-paper:      #235d19;
@@ -16,25 +20,85 @@
   --news-c-milestone:  #7a1f4f;
   --news-c-update:     #585952;
 
+  /* timeline geometry — rail centre x, and the indent items sit at */
+  --news-rail:   7px;
+  --news-indent: 38px;
+
+  /* no background: the site's fixed ASCII field shows behind the page */
   position: relative;
-  background-color: var(--news-paper);
   color: var(--news-ink);
   min-height: calc(100vh - 60px);
 }
 
-/* ── turntable canvas ── */
-.news-turntable {
+/* per-category tone, shared by chips, badges, cards and the year squares */
+.news-tone--all       { --tone: var(--news-ink); }
+.news-tone--review    { --tone: var(--news-c-review); }
+.news-tone--paper     { --tone: var(--news-c-paper); }
+.news-tone--talk      { --tone: var(--news-c-talk); }
+.news-tone--award     { --tone: var(--news-c-award); }
+.news-tone--tool      { --tone: var(--news-c-tool); }
+.news-tone--milestone { --tone: var(--news-c-milestone); }
+.news-tone--update    { --tone: var(--news-c-update); }
+
+/* ── ascii globe panel ── */
+.news-globe {
   position: fixed;
   top: 60px;          /* below header */
   left: 0;
-  width: 100vw;
+  width: 52vw;
   height: calc(100vh - 60px);
   z-index: 0;
   pointer-events: none;
-  display: block;
 }
 
-/* ── content column, pushed right of the turntable ── */
+.news-globe-canvas { width: 100% !important; height: 100% !important; }
+
+/* AsciiEffect writes font-family, font-size, line-height and letter-spacing
+   as inline styles on the <table> it builds. It assumes Courier and a -1px
+   letter-spacing, which squashes the image horizontally — a sphere comes out
+   an ellipse. Overriding to a mono pixel face with zero tracking makes the
+   character cell exactly half as wide as it is tall, which is the ratio
+   AsciiEffect samples at (every column, every second row), so the projection
+   comes out round. */
+.news-globe table {
+  font-family: "PixelMono", monospace !important;
+  letter-spacing: 0 !important;
+  border-collapse: collapse !important;
+}
+
+.news-globe-readout {
+  position: absolute;
+  left: 8%;
+  bottom: 9%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.news-globe-year {
+  font: 64px/64px "PixelHead", monospace;
+  color: var(--news-accent);
+}
+
+.news-globe-date {
+  font: 32px/32px "PixelHead2", monospace;
+  color: var(--news-ink);
+  margin-top: 8px;
+}
+
+.news-globe-kind {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+  font: var(--t-label);
+  text-transform: uppercase;
+  color: var(--news-subink);
+}
+
+.news-globe-count { font: var(--t-ui); color: var(--news-accent-bright); }
+
+/* ── content column, pushed right of the globe ── */
 .news-content {
   position: relative;
   z-index: 1;
@@ -44,8 +108,12 @@
   box-sizing: border-box;
 }
 
+@media (max-width: 1280px) {
+  .news-content { margin-left: 46vw; padding-right: 1.5rem; }
+}
+
 @media (max-width: 1024px) {
-  .news-turntable { display: none; }
+  .news-globe { display: none; }
   .news-content {
     margin-left: 0;
     padding: 3rem 1.5rem 5rem 1.5rem;
@@ -53,228 +121,542 @@
   }
 }
 
+/* from 992px the site's social bar is fixed at x 30-50px: keep the
+   journal clear of it once the globe no longer pushes it right */
+@media (min-width: 992px) and (max-width: 1024px) {
+  .news-content { padding-left: 72px; }
+}
+
 /* ── header ── */
 .news-header {
-  margin-bottom: 3rem;
+  margin-bottom: 1rem;
 }
 
 .news-header-tick {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 1.2rem;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--news-accent);
 }
 
-.news-header-tick-line {
-  display: inline-block;
-  width: 60px;
-  height: 2px;
-  background: var(--news-accent);
+.news-header-tick::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  clip-path: polygon(2px 0, 6px 0, 6px 2px, 8px 2px, 8px 6px, 6px 6px, 6px 8px, 2px 8px, 2px 6px, 0 6px, 0 2px, 2px 2px);
 }
 
 .news-header-tick-label {
-  font-family: "PixelNormal", monospace;
-  font-size: 12px;
-  letter-spacing: 0.35em;
-  color: var(--news-accent);
+  font: var(--t-label);
   text-transform: uppercase;
+  color: var(--news-accent);
 }
 
+/* block-letter title (AsciiTitle); the real text is kept for screen readers */
 .news-title {
-  font-family: "PixelHead", monospace;
-  font-size: 56px;
-  line-height: 1;
-  margin: 0 0 0.8rem 0;
-  color: var(--news-ink);
-  letter-spacing: 0.02em;
+  --title-cell: 5;
+  --title-min: 3;
+  margin: 0 0 1.1rem 0;
+  line-height: 0;
+}
+
+.news-title .rs-atitle {
+  display: block;
+  width: 100%;
+  line-height: 0;
+}
+
+.news-title .rs-atitle canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.news-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* decoding kicker (DecodeText) */
+.news-header .rs-decode { position: relative; display: inline-block; }
+.news-header .rs-decode__text.is-hidden { visibility: hidden; }
+.news-header .rs-decode__live {
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .news-subtitle {
-  font-family: "PixelNormal", monospace;
-  font-size: 18px;
-  line-height: 1.7;
+  font: var(--t-body);
   color: var(--news-subink);
   margin: 0;
   max-width: 30rem;
 }
 
-/* ── frame-less news list ── */
+/* where the header ends: a scale rule (styles/pixel-ui.css) */
+.news-header-rule { margin-top: 32px; }
+
+/* ── category filter strip ── */
+.news-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 12px;
+  margin-top: 24px;
+}
+
+.news-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font: var(--t-ui);
+  text-transform: uppercase;
+  color: var(--tone);
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition: translate 0.12s steps(2, end);
+}
+
+.news-chip:hover {
+  translate: -2px -2px;
+  border-image: var(--pf-smh2) var(--geo-sm2);
+}
+
+.news-chip:active {
+  translate: 2px 2px;
+  border-image: var(--pf-sm0) var(--geo-sm0);
+}
+
+.news-chip.is-on {
+  color: var(--news-paper);
+}
+
+.news-chip-icon { margin-right: 8px; }
+
+.news-chip-count {
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 2px solid currentColor;
+  opacity: 0.7;
+}
+
+.news-chip.is-on .news-chip-count { opacity: 0.8; }
+
+/* ── stream + timeline rail ── */
+.news-stream {
+  position: relative;
+  margin-top: 2.5rem;
+}
+
+/* dashed pixel rail */
+.news-stream::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--news-rail) - 1px);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(31, 32, 24, 0.24) 0 4px,
+    transparent 4px 8px
+  );
+  z-index: 0;
+}
+
+/* how far down the journal the reader is (--news-progress, 0→1) */
+.news-stream::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--news-rail) - 1px);
+  top: 0;
+  width: 2px;
+  height: calc(var(--news-progress, 0) * 100%);
+  background: var(--news-accent-bright);
+  z-index: 1;
+  transition: height 0.35s ease-out;
+}
+
+/* ── a year: its number, a square per entry in its category's colour, the
+   count, and a scale rule under them. Deliberately not sticky: the site
+   header is transparent, so a pinned band would slice through entries. ── */
+.news-year {
+  position: relative;
+  z-index: 4;
+  margin: 3rem 0 0.4rem;
+  padding-left: var(--news-indent);
+}
+
+.news-group:first-child .news-year { margin-top: 0; }
+
+.news-year-band {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0.5rem 0 0.75rem;
+}
+
+/* square node where the year meets the rail */
+.news-year::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18px;
+  width: 14px;
+  height: 14px;
+  background: var(--news-ink);
+  box-shadow: 0 0 0 4px var(--news-paper);
+}
+
+.news-year-num {
+  flex: none;
+  font: 32px/32px "PixelHead", monospace;
+  color: var(--news-ink);
+}
+
+.news-year-mix {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-width: 0;
+}
+
+.news-year-mix i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  background: var(--tone);
+}
+
+/* the routine reviews as outlines, the highlights solid */
+.news-year-mix i.news-tone--review {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--tone);
+}
+
+/* they step in, one by one, when the year comes on screen */
+.news-year-mix i { visibility: hidden; }
+.news-year.is-in .news-year-mix i {
+  visibility: visible;
+  animation: news-square-in 0.24s steps(2, end) calc(0.15s + var(--k) * 30ms) backwards;
+}
+
+@keyframes news-square-in {
+  from { visibility: hidden; transform: translateY(-4px); }
+}
+
+.news-year-count {
+  flex: none;
+  font: var(--t-label);
+  color: var(--news-subink);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.news-year-rule {
+  clip-path: inset(0 100% 0 0);
+}
+
+.news-year.is-in .news-year-rule {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+/* ── list ── */
 .news-list {
   list-style: none;
-  padding: 0;
   margin: 0;
-  counter-reset: news;
+  padding: 0 0 0 var(--news-indent);
+  position: relative;
+  z-index: 2;
 }
 
 .news-item {
   position: relative;
-  padding: 1.6rem 0 1.8rem 0;
-  border-bottom: 1px solid var(--news-line);
-  transition: opacity 0.4s ease, transform 0.4s ease;
-  opacity: 0.55;
 }
 
-.news-item.is-focus {
-  opacity: 1;
+/* slides in from the right in four held frames, the first time it shows */
+.news-item:not(.is-in) { opacity: 0; transform: translateX(18px); }
+.news-item.is-in { animation: news-item-in 0.4s steps(4, start); }
+
+@keyframes news-item-in {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: none; }
 }
 
-.news-item.is-focus::before {
-  content: "▸";
+/* square rail node, hollow for the log, solid in the tone for highlights */
+.news-item::before {
+  content: "";
   position: absolute;
-  left: -1.5rem;
-  top: 1.65rem;
-  color: var(--news-accent-bright);
-  font-family: "PixelHead", monospace;
-  font-size: 26px;
-  animation: news-focus-bob 1.6s ease-in-out infinite;
+  left: calc(var(--news-rail) - 5px - var(--news-indent));
+  top: 26px;
+  width: 6px;
+  height: 6px;
+  background: var(--news-paper);
+  border: 2px solid var(--tone);
+  box-shadow: 0 0 0 4px var(--news-paper);
+  z-index: 2;
 }
 
-@keyframes news-focus-bob {
-  0%, 100% { transform: translateX(0); }
-  50%      { transform: translateX(4px); }
+.news-item--hi::before { background: var(--tone); }
+
+/* the entry in the middle of the screen (it drives the globe's read-out) */
+.news-item.is-focus::before {
+  left: calc(var(--news-rail) - 7px - var(--news-indent));
+  top: 24px;
+  width: 10px;
+  height: 10px;
+  background: var(--news-accent-bright);
+  border-color: var(--news-accent);
+  animation: news-node-blink 1.6s steps(1, end) infinite;
 }
 
-.news-item:last-child { border-bottom: none; }
+@keyframes news-node-blink {
+  50% { background: var(--news-paper); }
+}
 
-/* ── latest entry (no frame, just typographic emphasis) ── */
+/* ── the monthly review log: compact, quiet ── */
+.news-item--log {
+  padding: 18px 0 20px;
+}
+
+/* dotted pixel rule between log rows */
+.news-item--log::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(31, 32, 24, 0.18) 0 2px, transparent 2px 6px);
+}
+
+.news-item--log:last-child::after,
+.news-item--log:has(+ .news-item--hi)::after { display: none; }
+
+.news-item--log .news-body { color: var(--news-subink); }
+.news-item--log .news-body strong { color: var(--news-ink); }
+
+/* ── highlights: framed cards in their category's colour ── */
+.news-item--hi {
+  margin: 14px 0 18px;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  transition: translate 0.14s steps(2, end);
+}
+
+.news-item--hi .news-item-inner { padding: 12px 16px 16px; }
+
+.news-item--hi:hover {
+  translate: -2px -2px;
+  border-image: var(--pf-lgh3) var(--geo-lg3);
+}
+
+.news-item--hi .news-body { color: var(--news-ink); }
+
+/* ── latest entry — framed as a retro window ── */
 .news-item.is-latest {
-  padding-top: 0.5rem;
-  padding-bottom: 2.4rem;
-  margin-bottom: 1rem;
+  padding: 2px;
+  margin: 0 0 32px;
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  background: none;
 }
 
-.news-latest-flag {
+.news-item.is-latest::before,
+.news-item.is-latest::after { display: none; }
+
+.news-item.is-latest:hover { translate: none; border-image: var(--pf-lg2) var(--geo-lg2); }
+
+/* while it is the entry in focus, its shadow turns green */
+.news-item.is-latest.is-focus,
+.news-item.is-latest.is-focus:hover { border-image: var(--pf-lgh2) var(--geo-lg2); }
+
+.news-titlebar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 1rem;
-}
-
-.news-latest-tick {
-  display: inline-block;
-  width: 38px;
-  height: 2px;
-  background: var(--news-accent-bright);
-}
-
-.news-latest-label {
-  font-family: "PixelNormal", monospace;
-  font-size: 12px;
-  letter-spacing: 0.35em;
-  color: var(--news-accent-bright);
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  padding: 4px 8px 4px 10px;
+  box-sizing: border-box;
+  background: var(--news-panel);
+  border-bottom: 2px solid var(--news-ink);
+  font: var(--t-label);
   text-transform: uppercase;
+  color: var(--news-ink);
 }
 
-.news-latest-pulse {
-  position: relative;
-  display: inline-block;
-  width: 12px;
-  height: 12px;
+.news-titlebar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-.news-latest-pulse-dot {
-  position: absolute;
-  inset: 3px;
-  border-radius: 50%;
+
+.news-titlebar-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.news-titlebar-dots i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: var(--news-ink);
+  opacity: 0.25;
+  clip-path: polygon(2px 0, 8px 0, 8px 2px, 10px 2px, 10px 8px, 8px 8px, 8px 10px, 2px 10px, 2px 8px, 0 8px, 0 2px, 2px 2px);
+}
+
+.news-titlebar-dots i:first-child { background: var(--news-accent-bright); opacity: 1; }
+
+/* "on air": a notched square that blinks */
+.news-rec {
+  display: block;
+  width: 8px;
+  height: 8px;
   background: var(--news-accent-bright);
-}
-.news-latest-pulse-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1.5px solid var(--news-accent-bright);
-  opacity: 0.7;
-  animation: news-pulse 1.8s ease-out infinite;
-}
-@keyframes news-pulse {
-  0%   { transform: scale(0.6); opacity: 0.9; }
-  80%  { transform: scale(2.4); opacity: 0;   }
-  100% { transform: scale(2.4); opacity: 0;   }
+  clip-path: polygon(2px 0, 6px 0, 6px 2px, 8px 2px, 8px 6px, 6px 6px, 6px 8px, 2px 8px, 2px 6px, 0 6px, 0 2px, 2px 2px);
+  animation: news-rec 1.2s steps(1, end) infinite;
 }
 
-.news-item.is-latest .news-date {
-  font-size: 30px;
-  color: var(--news-accent);
+@keyframes news-rec {
+  50% { opacity: 0; }
 }
 
-.news-item.is-latest .news-body {
-  font-size: 22px;
-  line-height: 1.65;
-}
+.news-item.is-latest .news-item-inner { padding: 16px 16px 24px; }
+.news-item.is-latest .news-date { font: 32px/32px "PixelHead2", monospace; }
 
 /* ── per-item header ── */
 .news-item-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 14px;
-  margin-bottom: 0.7rem;
+  margin-bottom: 10px;
   flex-wrap: wrap;
 }
 
 .news-date {
-  font-family: "PixelHead2", monospace;
-  font-size: 22px;
-  letter-spacing: 0.05em;
+  font: 16px/24px "PixelHead2", monospace;
   color: var(--news-accent);
   margin: 0;
 }
 
-/* ── badges (no fill, color-coded outline) ── */
-.news-badge {
-  display: inline-block;
-  font-family: "PixelHead2", monospace;
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  padding: 3px 9px;
-  border: 1px solid currentColor;
-  background: transparent;
-  color: var(--news-c-update);
-  text-transform: uppercase;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.news-badge--review    { color: var(--news-c-review); }
-.news-badge--paper     { color: var(--news-c-paper); }
-.news-badge--talk      { color: var(--news-c-talk); }
-.news-badge--award     { color: var(--news-c-award); }
-.news-badge--tool      { color: var(--news-c-tool); }
-.news-badge--milestone { color: var(--news-c-milestone); }
-.news-badge--update    { color: var(--news-c-update); }
+.news-item--hi .news-date { color: var(--tone); }
 
-/* ── body text (frame-less, larger) ── */
+/* ── badges: outlined in the log, solid on highlights and on the focus ── */
+.news-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  font: 16px/24px "PixelHead2", monospace;
+  text-transform: uppercase;
+  color: var(--tone);
+  white-space: nowrap;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  background: none;
+  box-shadow: none;
+}
+
+.news-badge-icon { margin-right: 8px; }
+
+.news-item--hi .news-badge,
+.news-item.is-focus .news-badge,
+.news-item.is-latest .news-badge {
+  color: var(--news-paper);
+}
+
+/* ── body text ── */
 .news-body {
-  font-family: "PixelNormal", monospace;
-  font-size: 18px;
-  line-height: 1.75;
-  color: var(--news-ink);
+  font: var(--t-body);
 }
 
 .news-body p { margin: 0 0 0.5rem 0; }
 .news-body p:last-child { margin-bottom: 0; }
 
+/* the pixel faces have no bold to fake: emphasis is colour */
 .news-body strong {
-  color: var(--news-accent);
-  font-weight: 700;
+  font-weight: inherit;
 }
+
+.news-item--hi .news-body strong { color: var(--tone); }
 
 .news-body a {
   color: var(--news-accent);
   text-decoration: none;
-  border-bottom: 1px dashed var(--news-accent);
+  border-bottom: 2px dotted var(--news-accent);
   padding: 0 2px;
-  transition: background 0.15s ease-out, color 0.15s ease-out, border-bottom-style 0.15s ease-out;
 }
+
+.news-item--hi .news-body a {
+  color: var(--tone);
+  border-bottom-color: var(--tone);
+}
+
 .news-body a:hover {
   background: var(--news-accent);
   color: var(--news-paper);
   border-bottom-style: solid;
 }
 
-/* ── mobile tweaks ── */
+.news-item--hi .news-body a:hover { background: var(--tone); color: var(--news-paper); }
+
+/* emoji shortcodes, drawn as pixel icons */
+.news-emoji {
+  margin: 0 2px;
+  color: var(--news-c-award);
+}
+
+/* ── end markers ── */
+.news-eof {
+  font: var(--t-label);
+  color: var(--news-subink);
+  opacity: 0.6;
+  margin: 40px 0 0 var(--news-indent);
+}
+
+.news-loading {
+  font: var(--t-label);
+  color: var(--news-subink);
+  margin-top: 48px;
+}
+
+.news-caret { animation: news-blink 1s step-end infinite; }
+
+@keyframes news-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+/* ── reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .news-item.is-focus::before,
+  .news-rec,
+  .news-caret { animation: none; }
+  .news-item:not(.is-in) { opacity: 1; transform: none; }
+  .news-item.is-in { animation: none; }
+  .news-item--hi { transition: none; }
+  .news-stream::after { transition: none; }
+  .news-year-mix i { visibility: visible; }
+  .news-year.is-in .news-year-mix i { animation: none; }
+  .news-year-rule { clip-path: none; }
+  .news-year.is-in .news-year-rule { transition: none; }
+}
+
+/* ── narrow screens ── */
 @media (max-width: 768px) {
-  .news-title    { font-size: 38px; }
-  .news-subtitle { font-size: 16px; }
-  .news-date     { font-size: 18px; }
-  .news-body     { font-size: 16px; }
-  .news-item.is-latest .news-date { font-size: 24px; }
-  .news-item.is-latest .news-body { font-size: 18px; }
+  .news-page { --news-indent: 28px; }
+  .news-title    { --title-cell: 4; }
+  .news-item--hi .news-item-inner { padding: 10px 12px 14px; }
 }

@@ -1,60 +1,11 @@
-import React, { useRef, useEffect } from "react";
+import React from "react";
 import "./style.css";
 import { Helmet, HelmetProvider } from "react-helmet-async";
 import Typewriter from "typewriter-effect";
 import { introdata, meta } from "../../content_option";
 import { Link } from "react-router-dom";
-import { PixelMapScene } from "../../components/PixelMapScene";
-
-// Subtle forest-green cursor trail for the light theme
-const CursorCanvas = () => {
-  const canvasRef = useRef(null);
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    const trail = [];
-    const onMove = (e) => {
-      trail.push({ x: e.clientX, y: e.clientY, life: 1 });
-      if (trail.length > 22) trail.shift();
-    };
-    window.addEventListener("mousemove", onMove);
-
-    let animId;
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (let i = trail.length - 1; i >= 0; i--) {
-        const p = trail[i];
-        p.life -= 0.06;
-        if (p.life <= 0) { trail.splice(i, 1); continue; }
-        const sz = Math.max(1, Math.ceil(p.life * 5));
-        ctx.fillStyle = `rgba(35, 93, 25, ${p.life * 0.35})`;
-        ctx.fillRect(
-          Math.round(p.x) - Math.floor(sz / 2),
-          Math.round(p.y) - Math.floor(sz / 2),
-          sz, sz
-        );
-      }
-      animId = requestAnimationFrame(draw);
-    };
-    draw();
-
-    return () => {
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("mousemove", onMove);
-      cancelAnimationFrame(animId);
-    };
-  }, []);
-  return <canvas ref={canvasRef} className="cursor-canvas" />;
-};
+import { AsciiCity } from "../../components/AsciiCity";
+import { DecodeText } from "../research/lib/motion";
 
 export const Home = () => {
   const titleStr = introdata.title;
@@ -64,16 +15,16 @@ export const Home = () => {
 
   return (
     <HelmetProvider>
-      <section id="home" className="home home-bg">
+      <section id="home" className="home home-bg home-enter">
         <Helmet>
           <meta charSet="utf-8" />
           <title>{meta.title}</title>
           <meta name="description" content={meta.description} />
         </Helmet>
 
-        {/* Full-screen pixel-art site plan */}
+        {/* Full-screen ASCII city plan */}
         <div className="bg-scene">
-          <PixelMapScene />
+          <AsciiCity />
         </div>
 
         <div className="scanlines" aria-hidden="true" />
@@ -82,7 +33,7 @@ export const Home = () => {
         <div className="home-overlay">
           <div className="intro">
             <h1 className="hero-title">
-              <span className="name-main">{nameMain}</span>
+              <DecodeText className="name-main" text={nameMain} start="mount" delay={150} duration={800} />
               {nameAlias && <span className="name-alias">{nameAlias}</span>}
             </h1>
 

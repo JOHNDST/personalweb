@@ -30,10 +30,19 @@ section {
   z-index: 0;
 }
 
-.bg-scene canvas {
-  width: 100% !important;
-  height: 100% !important;
+/* the ASCII city: two stacked canvases sized in whole character cells */
+.ascii-city {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ascii-city canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: block;
+  image-rendering: pixelated;
 }
 
 /* ── paper scanline texture (very subtle on light bg) ── */
@@ -113,8 +122,8 @@ section {
   font-family: "PixelHead", monospace;
   color: var(--hero-ink);
   line-height: 1;
-  margin: 0 0 0.5rem 0;
-  letter-spacing: 0.02em;
+  margin: 0 0 8px 0;
+  letter-spacing: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -122,43 +131,39 @@ section {
 }
 
 .hero-title .name-main {
-  font-size: 44px;
+  font-size: 48px;
+  line-height: 48px;
 }
 
 .hero-title .name-alias {
-  font-family: "PixelHead2", monospace;
-  font-size: 18px;
+  font: var(--t-ui);
   color: var(--hero-accent);
-  opacity: 0.85;
   padding: 2px 8px;
-  border: 1px solid var(--hero-accent);
-  box-shadow: 3px 3px 0 var(--hero-ink);
-  background: rgba(255, 255, 255, 0.55);
-  transform: translateY(-4px);
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  background: none;
+  transform: translateY(-8px);
 }
 
 .hero-role {
-  font-family: "PixelHead2", monospace;
-  font-size: 18px;
+  font: 32px/40px "PixelHead2", monospace;
   color: var(--hero-accent);
-  min-height: 1.8em;
-  margin: 0 0 1rem 0;
+  min-height: 40px;
+  margin: 0 0 16px 0;
 }
 
 .hero-desc {
-  font-family: "PixelNormal", monospace;
-  font-size: 14px;
+  font: var(--t-body);
   color: var(--hero-ink);
-  line-height: 1.9;
-  margin-bottom: 1.8rem;
+  margin-bottom: 24px;
   max-width: 480px;
 }
 
 .hero-desc .desc-mark {
   background: transparent;
   color: var(--hero-accent);
-  font-weight: 700;
-  padding: 0 3px;
+  font-family: "PixelHead2", monospace;
+  padding: 0 4px;
   /* inset highlighter strip in faint green */
   box-shadow: inset 0 -6px 0 var(--hero-highlight);
   border-radius: 0;
@@ -168,47 +173,37 @@ section {
 .intro_btn-action {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 1.2rem;
+  gap: 16px;
+  margin-top: 16px;
   padding-bottom: 0 !important;
 }
 
 .ac_btn {
-  padding: 10px 24px;
+  padding: 8px 20px;
   position: relative;
-  border: 1.5px solid var(--hero-accent);
-  overflow: hidden;
-  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, background 0.15s ease-out;
   cursor: pointer;
-  border-radius: 0;
-  font-family: "PixelHead2", monospace;
-  font-size: 14px;
-  letter-spacing: 0.10em;
+  font: var(--t-ui);
   color: var(--hero-accent);
-  background: transparent;
-  box-shadow: 3px 3px 0 var(--hero-ink);
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition: translate 0.12s steps(2, end);
 }
 
 .ac_btn:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 var(--hero-accent);
+  translate: -2px -2px;
+  border-image: var(--pf-lgh3) var(--geo-lg3);
 }
 
-#button_p {
-  background: var(--hero-accent);
-  color: var(--hero-paper);
+.ac_btn:active {
+  translate: 2px 2px;
+  border-image: var(--pf-lg1) var(--geo-lg1);
 }
 
-#button_p:hover {
-  background: var(--hero-accent-bright);
-  border-color: var(--hero-accent-bright);
-  color: var(--hero-paper);
-}
-
-#button_h:hover {
-  background: var(--hero-accent);
-  color: var(--hero-paper);
-}
+#button_p,
+#button_p:hover { color: var(--hero-paper); }
 
 .ac_btn a,
 .text_2,
@@ -220,8 +215,76 @@ section {
 /* Hide legacy ring spans if they render */
 .ac_btn .ring { display: none; }
 
+/* ── entrance ──
+   The name decodes from glyphs (DecodeText), the alias tag pops in, the
+   rest glides up after it, and the highlighted phrases get a marker sweep. */
+.home-bg .rs-decode { position: relative; display: inline-block; }
+.home-bg .rs-decode__text.is-hidden { visibility: hidden; }
+.home-bg .rs-decode__live {
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.home-enter .name-alias {
+  animation: home-pop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) 0.85s backwards;
+}
+
+.home-enter .hero-role,
+.home-enter .hero-desc,
+.home-enter .intro_btn-action {
+  animation: home-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.home-enter .hero-role { animation-delay: 0.55s; }
+.home-enter .hero-desc { animation-delay: 0.75s; }
+.home-enter .intro_btn-action { animation-delay: 0.95s; }
+
+@keyframes home-pop {
+  0% { opacity: 0; transform: translateY(-8px) scale(0.4); }
+  60% { opacity: 1; transform: translateY(-8px) scale(1.15); }
+  100% { opacity: 1; transform: translateY(-8px) scale(1); }
+}
+
+@keyframes home-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* marker sweep: the highlight strip grows left to right in steps */
+.home-enter .hero-desc .desc-mark {
+  box-shadow: none;
+  background: linear-gradient(var(--hero-highlight), var(--hero-highlight)) no-repeat 0 100% / 100% 6px;
+  animation: home-mark 0.5s steps(6, end) 1.35s backwards;
+}
+
+.home-enter .hero-desc .desc-mark + .desc-mark { animation-delay: 1.6s; }
+
+@keyframes home-mark {
+  from { background-size: 0% 6px; }
+  to { background-size: 100% 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-enter .name-alias,
+  .home-enter .hero-role,
+  .home-enter .hero-desc,
+  .home-enter .intro_btn-action,
+  .home-enter .hero-desc .desc-mark { animation: none; }
+}
+
 /* ── mobile ── */
 @media (max-width: 768px) {
+  /* 100vh on a phone measures the viewport with the URL bar retracted, so the
+     bottom of the hero — which is where the CTAs sit on mobile — ends up under
+     the browser chrome. svh is the stable small-viewport unit; browsers that
+     don't support it fall back to the 100vh rule above. */
+  .home-bg {
+    height: calc(100svh - 60px);
+    min-height: 480px;
+  }
+
   .home-overlay {
     align-items: flex-end;
     padding: 0 1.5rem 4rem;
@@ -233,9 +296,6 @@ section {
     );
   }
   .intro { max-width: 100%; }
-  .hero-title .name-main { font-size: 32px; }
-  .hero-title .name-alias { font-size: 14px; }
-  .hero-role { font-size: 15px; }
-  .hero-desc { font-size: 13px; }
-  .intro-tick-label { font-size: 9px; letter-spacing: 0.25em; }
+  .hero-title .name-main { font-size: 32px; line-height: 40px; }
+  .hero-role { font: 16px/24px "PixelHead2", monospace; min-height: 24px; }
 }

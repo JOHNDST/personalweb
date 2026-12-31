@@ -1,14 +1,14 @@
 
 @font-face {
   font-family: 'PixelNormal';
-  src: url('./fonts/PixelOperatorHB.ttf') format('truetype');
+  src: url('./fonts/PixelOperatorHB.woff2') format('woff2'), url('./fonts/PixelOperatorHB.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
 }
 
 @font-face {
   font-family: 'PixelHead';
-  src: url('./fonts/PixelOperatorSC-Bold.ttf') format('truetype');
+  src: url('./fonts/PixelOperatorSC-Bold.woff2') format('woff2'), url('./fonts/PixelOperatorSC-Bold.ttf') format('truetype');
   font-weight: bold;
   font-style: normal;
 }
@@ -16,14 +16,24 @@
 
 @font-face {
   font-family: 'PixelHead2';
-  src: url('./fonts/PixelOperator-Bold.ttf') format('truetype');
+  src: url('./fonts/PixelOperator-Bold.woff2') format('woff2'), url('./fonts/PixelOperator-Bold.ttf') format('truetype');
   font-weight: bold;
   font-style: normal;
 }
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Half-width mono face for the ASCII globe renderer. Its advance must be
+   exactly half the font size: AsciiEffect emits one character per source
+   column but per *two* source rows, so a 4px advance against an 8px line
+   height is what makes the projection come out round. Note this is the
+   non-"8" variant — PixelOperatorMono8 is full-width and stretches the
+   globe 2x horizontally. */
+@font-face {
+  font-family: 'PixelMono';
+  src: url('./fonts/PixelOperatorMono.woff2') format('woff2'), url('./fonts/PixelOperatorMono.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
 
 /* Global Custom Cursors */
 * {
