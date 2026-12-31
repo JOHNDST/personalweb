@@ -4,10 +4,41 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import remarkEmoji from "remark-emoji";
-import { motion } from "motion/react";
 import "./style.css";
-import { NewsTurntable } from "../../components/NewsTurntable";
+import { NewsGlobe } from "../../components/NewsGlobe";
+import { PxIcon } from "../../components/PxIcon";
+import { AsciiTitle } from "../research/components/AsciiTitle";
+import { DecodeText, useInViewOnce } from "../research/lib/motion";
+import { LIGHT_TITLE } from "../../components/paper";
+
+const TITLE_LINES = ["NEWS & UPDATES"];
+
+// Categories, each with its pixel icon (components/PxIcon). Reviews are the
+// routine monthly log; the others are the highlights, drawn as cards.
+const CATEGORIES = [
+  { kind: "review", label: "REVIEW", icon: "check" },
+  { kind: "paper", label: "PUBLICATION", icon: "doc" },
+  { kind: "talk", label: "TALK", icon: "talk" },
+  { kind: "award", label: "AWARD", icon: "star" },
+  { kind: "tool", label: "TOOL", icon: "code" },
+  { kind: "milestone", label: "MILESTONE", icon: "flag" },
+  { kind: "update", label: "UPDATE", icon: "arrow-ne" },
+];
+
+const BY_KIND = CATEGORIES.reduce((acc, c) => ({ ...acc, [c.kind]: c }), {});
+
+function classify(text) {
+  const t = text.toLowerCase();
+  if (/peer review/.test(t)) return BY_KIND.review;
+  if (/(paper|our paper).*(accepted|published)|papers? got accepted/.test(t))
+    return BY_KIND.paper;
+  if (/present(ed|ing)|poster session|conference|workshop|annual meeting/.test(t))
+    return BY_KIND.talk;
+  if (/award|won|funding|selected|fellow|grant/.test(t)) return BY_KIND.award;
+  if (/developed|launched|released|built/.test(t)) return BY_KIND.tool;
+  if (/started|joined|began/.test(t)) return BY_KIND.milestone;
+  return BY_KIND.update;
+}
 
 function parseYears(md) {
   const src = (md || "").replace(/\r\n/g, "\n");
@@ -35,60 +66,117 @@ function parseItems(sectionText) {
   return items;
 }
 
-function classify(text) {
-  const t = text.toLowerCase();
-  if (/peer review/.test(t))                                          return { kind: "review",    label: "REVIEW" };
-  if (/(paper|our paper).*(accepted|published)|papers? got accepted/.test(t))
-                                                                       return { kind: "paper",     label: "PUBLICATION" };
-  if (/present(ed|ing)|poster session|conference|workshop|annual meeting/.test(t))
-                                                                       return { kind: "talk",      label: "TALK" };
-  if (/award|won|funding|selected|fellow|grant/.test(t))               return { kind: "award",     label: "AWARD" };
-  if (/developed|launched|released|built/.test(t))                     return { kind: "tool",      label: "TOOL" };
-  if (/started|joined|began/.test(t))                                  return { kind: "milestone", label: "MILESTONE" };
-  return { kind: "update", label: "UPDATE" };
+// Emoji shortcodes in news.md become pixel icons: the system emoji font
+// would break the pixel type. A shortcode with no icon stays as written.
+const EMOJI = { tada: "auto", sparkles: "auto", star: "star", trophy: "star", warning: "close" };
+const MARK = /([a-z_]+)/;
+const markEmoji = (md) => md.replace(/:([a-z_]+):/g, (all, name) => (EMOJI[name] ? `${name}` : all));
+
+/** Puts the icons in for the marks markEmoji left in the text. */
+function withIcons(children) {
+  return React.Children.map(children, (child) => {
+    if (typeof child !== "string" || !MARK.test(child)) return child;
+    return child.split(new RegExp(MARK.source, "g")).map((part, i) =>
+      i % 2 ? <PxIcon key={i} name={EMOJI[part]} className="news-emoji" label={part} /> : part
+    );
+  });
 }
 
-function NewsItem({ item, index, isFocus, isLatest, registerRef }) {
-  const cat = classify(item.bodyMd);
+const MD_COMPONENTS = {
+  p: ({ node, children, ...rest }) => <p {...rest}>{withIcons(children)}</p>,
+  strong: ({ node, children, ...rest }) => <strong {...rest}>{withIcons(children)}</strong>,
+  em: ({ node, children, ...rest }) => <em {...rest}>{withIcons(children)}</em>,
+  li: ({ node, children, ...rest }) => <li {...rest}>{withIcons(children)}</li>,
+  a: ({ node, children, ...rest }) => <a {...rest}>{withIcons(children)}</a>,
+};
+
+/**
+ * A year's chapter heading: the year, one square per entry in its
+ * category's colour (they step in when the band scrolls into view), the
+ * count, and a scale rule that draws itself in.
+ */
+function YearBand({ year, entries }) {
+  const ref = useRef(null);
+  const seen = useInViewOnce(ref);
+  const count = entries.length;
   return (
-    <motion.li
-      ref={(el) => registerRef(index, el)}
+    <div ref={ref} className={`news-year${seen ? " is-in" : ""}`}>
+      <div className="news-year-band">
+        <span className="news-year-num">{year || "····"}</span>
+        <span className="news-year-mix" aria-hidden="true">
+          {[...entries].reverse().map(({ it }, k) => (
+            <i key={k} className={`news-tone--${it.cat.kind}`} style={{ "--k": k }} />
+          ))}
+        </span>
+        <span className="news-year-count">
+          {count} {count === 1 ? "entry" : "entries"}
+        </span>
+      </div>
+      <span className="news-year-rule px-rule" aria-hidden="true" />
+    </div>
+  );
+}
+
+/**
+ * One entry. It slides in (four held frames, like the site's other pixel
+ * motion) the first time it comes on screen.
+ */
+function NewsItem({ item, index, isFocus, isLatest, registerRef }) {
+  const cat = item.cat;
+  const ref = useRef(null);
+  const seen = useInViewOnce(ref, "-60px");
+  const kind = cat.kind === "review" ? "log" : "hi";
+  // a review entry's badge says how many: "finished **6** peer reviews"
+  const reviews = cat.kind === "review" ? Number((item.bodyMd.match(/finished\s+\**(\d+)\**\s+peer review/i) || [])[1]) : 0;
+  const label = reviews ? `${reviews} REVIEW${reviews === 1 ? "" : "S"}` : cat.label;
+  return (
+    <li
+      ref={(el) => {
+        ref.current = el;
+        registerRef(index, el);
+      }}
       data-idx={index}
       data-kind={cat.kind}
-      className={`news-item${isFocus ? " is-focus" : ""}${isLatest ? " is-latest" : ""}`}
-      initial={{ opacity: 0, x: 24 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
+      className={`news-item news-item--${kind} news-tone--${cat.kind}${isFocus ? " is-focus" : ""}${
+        isLatest ? " is-latest" : ""
+      }${seen ? " is-in" : ""}`}
     >
       {isLatest && (
-        <div className="news-latest-flag">
-          <span className="news-latest-tick" />
-          <span className="news-latest-label">// LATEST UPDATE</span>
-          <span className="news-latest-pulse" aria-hidden="true">
-            <span className="news-latest-pulse-dot" />
-            <span className="news-latest-pulse-ring" />
+        <div className="news-titlebar">
+          <span className="news-titlebar-name">LATEST.LOG</span>
+          <span className="news-titlebar-right">
+            <span className="news-rec" aria-hidden="true" />
+            <span className="news-titlebar-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
           </span>
         </div>
       )}
-      <header className="news-item-header">
-        <time className="news-date">{item.date}</time>
-        <span className={`news-badge news-badge--${cat.kind}`}>{cat.label}</span>
-      </header>
-      <div className="news-body">
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm, [remarkEmoji, { padSpaceAfter: true }]]}
-        >
-          {item.bodyMd}
-        </ReactMarkdown>
+
+      <div className="news-item-inner">
+        <header className="news-item-header">
+          <time className="news-date">{item.date}</time>
+          <span className="news-badge">
+            <PxIcon name={cat.icon} className="news-badge-icon" />
+            {label}
+          </span>
+        </header>
+        <div className="news-body">
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD_COMPONENTS}>
+            {markEmoji(item.bodyMd)}
+          </ReactMarkdown>
+        </div>
       </div>
-    </motion.li>
+    </li>
   );
 }
 
 export default function NewsPage() {
   const [md, setMd] = useState("");
   const [focusIndex, setFocusIndex] = useState(0);
+  const [filter, setFilter] = useState("all");
   const itemRefs = useRef(new Map());
 
   useEffect(() => {
@@ -111,11 +199,44 @@ export default function NewsPage() {
   const allItems = useMemo(() => {
     const flat = [];
     for (const sec of sections) {
-      for (const it of sec.items) flat.push({ ...it, year: sec.title });
+      for (const it of sec.items) {
+        flat.push({ ...it, year: sec.title, cat: classify(it.bodyMd) });
+      }
     }
     flat.sort((a, b) => b.date.localeCompare(a.date));
     return flat;
   }, [sections]);
+
+  // Category tallies drive the filter strip; only non-empty kinds are shown.
+  const tallies = useMemo(() => {
+    const counts = new Map();
+    for (const it of allItems) counts.set(it.cat.kind, (counts.get(it.cat.kind) || 0) + 1);
+    return CATEGORIES.filter((c) => counts.has(c.kind)).map((c) => ({
+      ...c,
+      count: counts.get(c.kind),
+    }));
+  }, [allItems]);
+
+  const visibleItems = useMemo(
+    () => (filter === "all" ? allItems : allItems.filter((it) => it.cat.kind === filter)),
+    [allItems, filter]
+  );
+
+  // Consecutive runs of the same year become one group. The global index is
+  // carried along so focus tracking stays flat.
+  const groups = useMemo(() => {
+    const out = [];
+    visibleItems.forEach((it, i) => {
+      const last = out[out.length - 1];
+      if (!last || last.year !== it.year) out.push({ year: it.year, entries: [{ it, i }] });
+      else last.entries.push({ it, i });
+    });
+    return out;
+  }, [visibleItems]);
+
+  useEffect(() => {
+    setFocusIndex(0);
+  }, [filter]);
 
   const registerRef = (idx, el) => {
     if (el) itemRefs.current.set(idx, el);
@@ -124,7 +245,7 @@ export default function NewsPage() {
 
   // Track which item is closest to the viewport center; that's the "focus".
   useEffect(() => {
-    if (allItems.length === 0) return;
+    if (visibleItems.length === 0) return;
     let ticking = false;
     const compute = () => {
       const center = window.innerHeight / 2;
@@ -151,36 +272,89 @@ export default function NewsPage() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [allItems]);
+  }, [visibleItems]);
+
+  const progress =
+    visibleItems.length > 1 ? focusIndex / (visibleItems.length - 1) : visibleItems.length ? 1 : 0;
+
+  const span =
+    allItems.length > 0
+      ? `${allItems[allItems.length - 1].date.slice(0, 4)}–${allItems[0].date.slice(0, 4)}`
+      : "—";
 
   return (
     <div className="news-page">
-      <NewsTurntable items={allItems} focusIndex={focusIndex} />
+      <NewsGlobe items={visibleItems} focusIndex={focusIndex} />
 
-      <div className="news-content">
+      <div className="news-content pp-clear">
         <header className="news-header">
           <div className="news-header-tick">
-            <span className="news-header-tick-line" />
-            <span className="news-header-tick-label">// JOURNAL · {allItems.length || "—"} ENTRIES</span>
+            <DecodeText
+              className="news-header-tick-label"
+              text={`JOURNAL · ${allItems.length || "—"} ENTRIES · ${span}`}
+              start="mount"
+            />
           </div>
-          <h1 className="news-title">News &amp; Updates</h1>
+          <h1 className="news-title">
+            <span className="news-sr">News &amp; Updates</span>
+            <AsciiTitle lines={TITLE_LINES} accent="NEWS" palette={LIGHT_TITLE} />
+          </h1>
           <p className="news-subtitle">
-            Scroll the wheel — research, talks, papers, peer review, awards.
+            Scroll to spin the globe — research, talks, papers, peer review, awards.
           </p>
+
+          <div className="news-legend" role="group" aria-label="Filter entries by category">
+            <button
+              type="button"
+              className={`news-chip news-tone--all${filter === "all" ? " is-on" : ""}`}
+              aria-pressed={filter === "all"}
+              onClick={() => setFilter("all")}
+            >
+              ALL<span className="news-chip-count">{allItems.length}</span>
+            </button>
+            {tallies.map((c) => (
+              <button
+                key={c.kind}
+                type="button"
+                className={`news-chip news-tone--${c.kind}${filter === c.kind ? " is-on" : ""}`}
+                aria-pressed={filter === c.kind}
+                onClick={() => setFilter(filter === c.kind ? "all" : c.kind)}
+              >
+                <PxIcon name={c.icon} className="news-chip-icon" />
+                {c.label}
+                <span className="news-chip-count">{c.count}</span>
+              </button>
+            ))}
+          </div>
+          <span className="news-header-rule px-rule px-rule--draw" aria-hidden="true" />
         </header>
 
-        <ol className="news-list">
-          {allItems.map((it, i) => (
-            <NewsItem
-              key={`${it.date}-${i}`}
-              item={it}
-              index={i}
-              isFocus={i === focusIndex}
-              isLatest={i === 0}
-              registerRef={registerRef}
-            />
-          ))}
-        </ol>
+        {allItems.length === 0 ? (
+          <p className="news-loading">LOADING JOURNAL<span className="news-caret">_</span></p>
+        ) : (
+          <div className="news-stream" style={{ "--news-progress": progress }}>
+            {groups.map((g, gi) => (
+              <section className="news-group" key={`${g.year}-${gi}`}>
+                <YearBand year={g.year} entries={g.entries} />
+
+                <ol className="news-list">
+                  {g.entries.map(({ it, i }) => (
+                    <NewsItem
+                      key={`${it.date}-${i}`}
+                      item={it}
+                      index={i}
+                      isFocus={i === focusIndex}
+                      isLatest={i === 0}
+                      registerRef={registerRef}
+                    />
+                  ))}
+                </ol>
+              </section>
+            ))}
+
+            <p className="news-eof">[ EOF ]</p>
+          </div>
+        )}
       </div>
     </div>
   );

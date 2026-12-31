@@ -1,56 +1,113 @@
-.research_items {
-    /* Add styles for the research items container */
-    border-bottom: 1px solid #ccc;
-    padding-bottom: 1rem;
-    margin-bottom: 1rem;
-  }
-  
+/* ── Publications (paper kit, see components/paper) ───────────────────── */
+.pub-list {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+  font: var(--t-body);
+  box-sizing: border-box;
+  display: grid;
+  /* one column the width of the list: long one-line bar labels must not
+     stretch the track past the screen */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+}
 
-.research_abstract {
-    text-align: justify;
+.pub-card {
+  cursor: pointer;
+}
+
+.pub-card__year {
+  font: var(--t-ui);
+  color: var(--pp-accent);
+}
+
+.pub-card__body {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 24px;
+  padding: 16px 16px 16px 14px;
+}
+
+/* the cover in a small notched frame */
+.pub-card__cover {
+  align-self: start;
+  width: 124px;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+}
+
+.pub-card__title {
+  margin: 0 0 8px;
+  font: 16px/24px "PixelHead2", monospace;
+  color: var(--pp-ink);
+  overflow-wrap: anywhere;
+}
+
+.pub-card:hover .pub-card__title { color: var(--pp-accent); }
+
+.pub-card__authors,
+.pub-card__cite {
+  margin: 0;
+  font: var(--t-body);
+  color: var(--pp-subink);
+  overflow-wrap: anywhere;
+}
+
+.pub-card__cite em {
+  font-style: italic;
+  color: var(--pp-ink);
+}
+
+.pub-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* the abstract unrolls in steps */
+.pub-card__abstract {
+  margin-top: 16px;
+  padding: 16px 0 0;
+  border-top: 2px dashed var(--pp-line);
+  font: var(--t-body);
+  color: var(--pp-ink);
+  text-align: left;
+  cursor: auto;
+  animation: pub-unroll 0.3s steps(5, end);
+}
+
+.pub-card__abstract-label {
+  display: block;
+  margin-bottom: 8px;
+  font: var(--t-label);
+  text-transform: uppercase;
+  color: var(--pp-accent);
+}
+
+@keyframes pub-unroll {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.pub-eof {
+  margin: 8px 0 0;
+  font: var(--t-label);
+  color: var(--pp-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pub-card__abstract { animation: none; }
+}
+
+@media (max-width: 640px) {
+  .pub-list { padding: 32px 16px 72px; gap: 20px; }
+  .pub-card__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
   }
-  
-.research_item {
-    /* Add styles for individual research items */
-    border-bottom: 1px solid #ccc; /* Example for the separator line */
-  }
-  
-.research_content {
-    /* Add styles for the content section */
-    padding: 1rem;
-  }
-  
-.research_title {
-    font-size: 1.5rem;
-    font-weight: bold;
-    margin-bottom: 0.5rem;
-    text-align: left;
-  }
-  
-.research_meta {
-    font-style: italic;
-    margin-bottom: 1rem;
-  }
-  
-.research_date {
-    /* Styles for the date */
-    font-style: oblique;
-    margin-right: 0.5cm;
-  }
-  
-.research_authors {
-    /* Styles for the authors */
-    font-style: italic;
-    text-align: left;
-  }
-  
-.research_abstract {
-    /* Styles for the abstract */
-    margin-bottom: 1rem;
-  }
-  
-.research_visual {
-    /* Add styles for the visual/images section */
-    padding-left: 15px; /* Adjust as necessary */
-  }
-  
+  .pub-card__cover { width: 108px; }
+}

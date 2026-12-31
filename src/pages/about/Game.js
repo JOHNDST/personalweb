@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { RetroWindow } from "../../components/retro/RetroWindow";
 import { RetroButton } from "../../components/retro/RetroButton";
+import { PxIcon } from "../../components/PxIcon";
+import { toneVars } from "../../lib/pixelFrames";
 import iconTemperature from "../../assets/images/game-icons/icon_temperature.png";
 import iconRunoff from "../../assets/images/game-icons/icon_runoff.png";
 import iconAccess from "../../assets/images/game-icons/icon_access.png";
@@ -59,35 +61,44 @@ export function GamePage() {
     setTiles(initialTiles);
   }, []);
 
-  // Handle canvas resize
+  // Handle canvas resize. Resizing a canvas clears it, so bump `sizeTick`
+  // to have the board drawn again (on phones the address bar showing or
+  // hiding fires a resize).
+  const [sizeTick, setSizeTick] = useState(0);
   useEffect(() => {
     const updateCanvasSize = () => {
       const canvas = canvasRef.current;
       const container = containerRef.current;
       if (!canvas || !container) return;
-      const rect = container.getBoundingClientRect();
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      // the content box: the frame around it isn't part of the drawing
+      canvas.width = container.clientWidth;
+      canvas.height = container.clientHeight;
+      setSizeTick(n => n + 1);
     };
     updateCanvasSize();
     window.addEventListener("resize", updateCanvasSize);
     return () => window.removeEventListener("resize", updateCanvasSize);
   }, []);
 
-  // Ensure tiles exist around player
+  // Ensure tiles exist around player. Built on the latest tiles (a
+  // functional update): on the first render this runs in the same pass as
+  // the setup above, and copying the then-empty `tiles` would overwrite the
+  // starting buildings.
   useEffect(() => {
-    const newTiles = new Map(tiles);
-    let added = false;
-    for (let x = player.x - 5; x <= player.x + 5; x++) {
-      for (let y = player.y - 5; y <= player.y + 5; y++) {
-        const key = `${x},${y}`;
-        if (!newTiles.has(key)) {
-          newTiles.set(key, { x, y, hasTree: false, treeAge: 0, hasBuilding: false });
-          added = true;
+    setTiles(prev => {
+      const newTiles = new Map(prev);
+      let added = false;
+      for (let x = player.x - 5; x <= player.x + 5; x++) {
+        for (let y = player.y - 5; y <= player.y + 5; y++) {
+          const key = `${x},${y}`;
+          if (!newTiles.has(key)) {
+            newTiles.set(key, { x, y, hasTree: false, treeAge: 0, hasBuilding: false });
+            added = true;
+          }
         }
       }
-    }
-    if (added) setTiles(newTiles);
+      return added ? newTiles : prev;
+    });
   }, [player]);
 
   // --- Simulation Logic (Memoized) ---
@@ -501,13 +512,13 @@ export function GamePage() {
 
     // Mode label above player
     const modeText = selectedMode === "plant" ? "PLANT" : "BUILD";
-    ctx.font = "bold 10px monospace";
+    ctx.font = '8px "PixelTiny", monospace'; // an 8px face at its native size
     const tw = ctx.measureText(modeText).width;
     ctx.fillStyle = "#ffffff"; ctx.fillRect(pp.x - tw / 2 - 2, pp.y - 36, tw + 4, 10);
     ctx.strokeStyle = "#000000"; ctx.strokeRect(pp.x - tw / 2 - 2, pp.y - 36, tw + 4, 10);
     ctx.fillStyle = "#000000"; ctx.fillText(modeText, pp.x - tw / 2, pp.y - 28);
 
-  }, [player, tiles, selectedMode, showLST, showRunoff, showAccess, simData]);
+  }, [player, tiles, selectedMode, showLST, showRunoff, showAccess, simData, sizeTick]);
 
   // --- Mouse interaction ---
 
@@ -604,15 +615,16 @@ export function GamePage() {
   const iconBtnStyle = (active, activeColor = "#f7964a") => ({
     width: "32px",
     height: "32px",
-    border: `2px solid ${active ? activeColor : "#000"}`,
-    background: active ? activeColor : "#fff",
     padding: "0",
     cursor: "pointer",
-    boxShadow: "2px 2px 0 #000",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
+    border: "2px solid transparent",
+    borderImage: "var(--pf-sm1) var(--geo-sm1)",
+    background: "none",
+    ...(active ? toneVars({ line: "#1f2018", fill: activeColor, shadow: "#1f2018" }) : null),
   });
 
   return (
@@ -624,9 +636,8 @@ export function GamePage() {
           ref={containerRef}
           onMouseEnter={() => { gameHoveredRef.current = true; }}
           onMouseLeave={() => { gameHoveredRef.current = false; }}
+          className="gm-screen"
           style={{
-            border: "3px solid black",
-            background: "#ffffff",
             marginBottom: "16px",
             position: "relative",
             width: "100%",
@@ -641,19 +652,17 @@ export function GamePage() {
           />
 
           {/* Performance Metrics Overlay */}
-          <div style={{
-            position: "absolute", top: "8px", left: "8px",
-            background: "white", border: "2px solid black",
-            padding: "8px", fontSize: "12px", lineHeight: "1.5", maxWidth: "240px",
+          <div className="gm-box gm-hud" style={{
+            position: "absolute", top: "8px", left: "8px", maxWidth: "280px",
           }}>
             <strong style={{ display: "block", marginBottom: "4px" }}>Performance Metrics</strong>
             <div>Avg Cooling: <strong>{simData.lst.avgCooling.toFixed(2)}°C</strong></div>
             <div>Avg Building Access: <strong>{simData.access.avgAccess.toFixed(2)}</strong></div>
             <div>Avg Runoff Reduction: <strong>{simData.runoff.avgReduction.toFixed(2)}</strong></div>
-            <div style={{ borderTop: "1px solid #000", marginTop: "4px", paddingTop: "4px", display: "flex", alignItems: "center", gap: "4px" }}>
-              <img src={iconCoin} alt="budget" style={{ width: "12px", height: "12px", imageRendering: "pixelated" }} />
+            <div style={{ borderTop: "2px solid #1f2018", marginTop: "8px", paddingTop: "8px", display: "flex", alignItems: "center", gap: "8px" }}>
+              <img src={iconCoin} alt="budget" style={{ width: "16px", height: "16px", imageRendering: "pixelated" }} />
               <span>Budget: <strong style={{ color: budget === 0 ? "#cc0000" : "inherit" }}>${budget}</strong>
-                <span style={{ fontWeight: "normal", color: "#666" }}> (${TREE_COST}/tree)</span>
+                <span style={{ color: "#585952" }}> (${TREE_COST}/tree)</span>
               </span>
             </div>
           </div>
@@ -692,41 +701,26 @@ export function GamePage() {
             </button>
           </div>
 
-          {/* Compact controls — top-right */}
-          <div style={{
-            position: "absolute", top: "8px", right: "8px",
-            background: "white", border: "2px solid black",
-            padding: "5px 7px", fontSize: "10px", lineHeight: "1.7", fontFamily: "monospace",
-          }}>
-            <strong style={{ display: "block", marginBottom: "2px" }}>CONTROLS</strong>
-            <div>WASD — Move</div>
-            <div>1 / 2 — Plant / Build mode</div>
-            <div>Dbl-click — Plant / Build</div>
-            <div>R-click — Cut / Demolish</div>
-          </div>
-
           {/* Simulation legend bar — bottom-centre, above icon row */}
           {(showLST || showRunoff || showAccess) && (
-            <div style={{
+            <div className="gm-box gm-hud gm-legend" style={{
               position: "absolute", bottom: "48px", left: "50%", transform: "translateX(-50%)",
-              background: "white", border: "2px solid black",
-              padding: "4px 8px", fontSize: "10px", fontFamily: "monospace",
-              width: "55%", boxSizing: "border-box", whiteSpace: "nowrap",
+              width: "60%", boxSizing: "border-box", whiteSpace: "nowrap",
             }}>
               {showLST && <>
-                <div style={{ height: "8px", background: "linear-gradient(to right, #4ad34a, #c3f5a7, #f0f0f0, #f7964a, #ff5757)", border: "1px solid black", marginBottom: "3px" }} />
+                <div style={{ height: "8px", background: "linear-gradient(to right, #4ad34a 0 20%, #c3f5a7 20% 40%, #f0f0f0 40% 60%, #f7964a 60% 80%, #ff5757 80%)", border: "2px solid #1f2018", marginBottom: "4px" }} />
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span>Cool &lt;25°C</span><span>30°C</span><span>Hot &gt;35°C</span>
                 </div>
               </>}
               {showRunoff && <>
-                <div style={{ height: "8px", background: "linear-gradient(to right, #ffffff, #dbeafe, #3b82f6, #1e3a8a)", border: "1px solid black", marginBottom: "3px" }} />
+                <div style={{ height: "8px", background: "linear-gradient(to right, #ffffff 0 25%, #dbeafe 25% 50%, #3b82f6 50% 75%, #1e3a8a 75%)", border: "2px solid #1f2018", marginBottom: "4px" }} />
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span>Low runoff</span><span>Medium</span><span>High</span>
                 </div>
               </>}
               {showAccess && <>
-                <div style={{ height: "8px", background: "linear-gradient(to right, #ffffff, #e9d5ff, #c084fc, #7e22ce)", border: "1px solid black", marginBottom: "3px" }} />
+                <div style={{ height: "8px", background: "linear-gradient(to right, #ffffff 0 25%, #e9d5ff 25% 50%, #c084fc 50% 75%, #7e22ce 75%)", border: "2px solid #1f2018", marginBottom: "4px" }} />
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span>No access</span><span>Moderate</span><span>Excellent</span>
                 </div>
@@ -735,17 +729,22 @@ export function GamePage() {
           )}
         </div>
 
+        {/* Controls: a line of text under the play area */}
+        <p className="gm-keys">
+          <strong>Controls</strong> WASD move · 1 / 2 plant / build mode · Dbl-click plant / build · R-click cut / demolish
+        </p>
+
         {/* Mode selector */}
         <div style={{ display: "flex", gap: "8px", marginBottom: "16px" }}>
           <RetroButton
             onClick={() => setSelectedMode("plant")}
-            style={{ background: selectedMode === "plant" ? "#000" : undefined, color: selectedMode === "plant" ? "#fff" : undefined }}
+            active={selectedMode === "plant"}
           >
             Plant Tree
           </RetroButton>
           <RetroButton
             onClick={() => setSelectedMode("build")}
-            style={{ background: selectedMode === "build" ? "#000" : undefined, color: selectedMode === "build" ? "#fff" : undefined }}
+            active={selectedMode === "build"}
           >
             Build
           </RetroButton>
@@ -753,11 +752,11 @@ export function GamePage() {
 
         {/* LST Parameters */}
         {showLST && (
-          <div style={{ border: "2px solid black", padding: "12px", background: "white", marginBottom: "16px", fontSize: "13px" }}>
+          <div className="gm-box" style={{ marginBottom: "16px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}
               onClick={() => setShowLSTParams(!showLSTParams)}>
               <strong>LST Simulation Parameters</strong>
-              <span style={{ fontSize: "14px", userSelect: "none" }}>{showLSTParams ? "▼" : "►"}</span>
+              <PxIcon name={showLSTParams ? "caret-d" : "caret-r"} />
             </div>
             {showLSTParams && (
               <div style={{ marginTop: "8px", display: "grid", gap: "8px" }}>
@@ -788,11 +787,11 @@ export function GamePage() {
 
         {/* Runoff Parameters */}
         {showRunoff && (
-          <div style={{ border: "2px solid black", padding: "12px", background: "white", marginBottom: "16px", fontSize: "13px" }}>
+          <div className="gm-box" style={{ marginBottom: "16px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}
               onClick={() => setShowRunoffParams(!showRunoffParams)}>
               <strong>Runoff Simulation Parameters</strong>
-              <span style={{ fontSize: "14px", userSelect: "none" }}>{showRunoffParams ? "▼" : "►"}</span>
+              <PxIcon name={showRunoffParams ? "caret-d" : "caret-r"} />
             </div>
             {showRunoffParams && (
               <div style={{ marginTop: "8px", display: "grid", gap: "8px" }}>
@@ -800,13 +799,13 @@ export function GamePage() {
                   <label style={{ display: "block", marginBottom: "4px" }}>Slope Direction (degrees): {runoffParams.slopeDirection}</label>
                   <input type="range" min="0" max="360" value={runoffParams.slopeDirection}
                     onChange={e => setRunoffParams({ ...runoffParams, slopeDirection: Number(e.target.value) })} style={{ width: "100%" }} />
-                  <p style={{ fontSize: "11px", color: "#666", marginTop: "4px" }}>0°: East, 90°: North, 180°: West, 270°: South</p>
+                  <p className="gm-note">0°: East, 90°: North, 180°: West, 270°: South</p>
                 </div>
                 <div>
                   <label style={{ display: "block", marginBottom: "4px" }}>Green Space Infiltration: {(runoffParams.infiltrationRate * 100).toFixed(0)}%</label>
                   <input type="range" min="0.1" max="1" step="0.1" value={runoffParams.infiltrationRate}
                     onChange={e => setRunoffParams({ ...runoffParams, infiltrationRate: Number(e.target.value) })} style={{ width: "100%" }} />
-                  <p style={{ fontSize: "11px", color: "#666", marginTop: "4px" }}>Percentage of water absorbed by trees</p>
+                  <p className="gm-note">Percentage of water absorbed by trees</p>
                 </div>
               </div>
             )}
@@ -815,11 +814,11 @@ export function GamePage() {
 
         {/* Nature Access Parameters */}
         {showAccess && (
-          <div style={{ border: "2px solid black", padding: "12px", background: "white", marginBottom: "16px", fontSize: "13px" }}>
+          <div className="gm-box" style={{ marginBottom: "16px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}
               onClick={() => setShowAccessParams(!showAccessParams)}>
               <strong>Nature Access Parameters</strong>
-              <span style={{ fontSize: "14px", userSelect: "none" }}>{showAccessParams ? "▼" : "►"}</span>
+              <PxIcon name={showAccessParams ? "caret-d" : "caret-r"} />
             </div>
             {showAccessParams && (
               <div style={{ marginTop: "8px", display: "grid", gap: "8px" }}>
@@ -827,7 +826,7 @@ export function GamePage() {
                   <label style={{ display: "block", marginBottom: "4px" }}>Base Access Radius: {accessParams.baseRadius} tiles</label>
                   <input type="range" min="2" max="15" value={accessParams.baseRadius}
                     onChange={e => setAccessParams({ ...accessParams, baseRadius: Number(e.target.value) })} style={{ width: "100%" }} />
-                  <p style={{ fontSize: "11px", color: "#666", marginTop: "4px" }}>Larger connected green spaces get bonus radius (base + √size)</p>
+                  <p className="gm-note">Larger connected green spaces get bonus radius (base + √size)</p>
                 </div>
               </div>
             )}
@@ -835,8 +834,8 @@ export function GamePage() {
         )}
 
         {/* Stats */}
-        <div style={{ border: "2px solid black", padding: "12px", background: "white", fontSize: "13px" }}>
-          <div style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}>
+        <div className="gm-stats">
+          <div style={{ display: "flex", gap: "4px 24px", flexWrap: "wrap" }}>
             <div><strong>Trees Planted:</strong> {score.planted}</div>
             <div><strong>Trees Cut:</strong> {score.cut}</div>
             <div><strong>Buildings:</strong> {score.built}</div>

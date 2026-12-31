@@ -1,56 +1,2074 @@
-.research_items {
-    /* Add styles for the research items container */
-    border-bottom: 1px solid #ccc;
-    padding-bottom: 1rem;
-    margin-bottom: 1rem;
-  }
-  
+/* ── research page ─────────────────────────────────────────────────────
+   One flat, dark phosphor system built around the pixel demos, laid out
+   as full-screen slides (one theme per screen) that move one per gesture
+   on desktop, over a field of flowing pixel particles. Flat means: solid
+   fills, hard offset shadows and stepped motion; no glows, blurs,
+   gradients or vignettes.
+   Type: PixelHead2 (display, uppercase) · PixelNormal (labels, body) ·
+   PixelMono (ASCII hero). Motion: plates stamp in, labels decode,
+   stickers snap in, screens power on. */
 
-.research_abstract {
-    text-align: justify;
+/* Site chrome (header, frame, menu, social icons) goes dark only while
+   this page is mounted. The shared components read these variables, so
+   no other page changes. */
+body:has(.rs-page) {
+  --bg-color: #050a07;
+  --primary-color: #050a07;
+  --secondary-color: #d7f2dd;
+  --text-color: #d7f2dd;
+  --text-color-2: #d7f2dd;
+  --text-color-3: #7dff9a;
+  --overlay-color: rgb(5 10 7 / 70%);
+  background-color: #050a07;
+}
+
+/* The cursor trail draws black crosses; tint them phosphor here. */
+body:has(.rs-page) #root > div[style*="z-index: 9999"] canvas {
+  filter: invert(1) sepia(1) saturate(4) hue-rotate(72deg) brightness(0.95);
+  opacity: 0.7;
+}
+
+.rs-page {
+  --bg: #050a07;
+  --bg-2: #07100a;
+  --panel: #0a140e;
+  --panel-2: #0e1c14;
+  --frame: #24503a;
+  --frame-hi: #3f8a5a;
+  --text: #d7f2dd;
+  --body: #bcd9c4;
+  --dim: #86ad92;
+  --faint: #4f6e59;
+  --accent: #7dff9a;
+  --plate: #020503;
+  --plate-shadow: #1c5a33;
+
+  /* in-screen palette used by the HUDs */
+  --crt-text: #cfeed6;
+  --crt-dim: #7ea88a;
+  --crt-phosphor: #7dff9a;
+  --crt-gold: #ffd23f;
+
+  /* layout */
+  --gutter: 40px;
+  --gutter-l: var(--gutter);
+  --maxw: 1320px;
+  --header: 60px;
+  --slide-stage-h: clamp(260px, calc(100svh - 190px), 440px);
+
+  /* the scale rule (styles/pixel-ui.css) in the frame greens */
+  --px-rule-bg:
+    linear-gradient(#3f8a5a, #3f8a5a) left 0 top 4px / 10px 2px no-repeat,
+    linear-gradient(#3f8a5a, #3f8a5a) left 4px top 0 / 2px 10px no-repeat,
+    linear-gradient(#3f8a5a, #3f8a5a) right 0 top 4px / 10px 2px no-repeat,
+    linear-gradient(#3f8a5a, #3f8a5a) right 4px top 0 / 2px 10px no-repeat,
+    linear-gradient(#24503a, #24503a) 0 4px / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, #24503a 0 2px, transparent 2px 64px) 4px 0 / calc(100% - 8px) 4px no-repeat,
+    repeating-linear-gradient(90deg, #24503a 0 2px, transparent 2px 16px) 4px 2px / calc(100% - 8px) 2px no-repeat;
+
+  position: relative;
+  /* Slides run under the fixed site header, so pull the page up over the
+     body's header padding (and the route wrapper's, below 992px). */
+  margin-top: calc(-1 * var(--header));
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: none;
+  font-synthesis: none;
+  overflow-x: clip;
+}
+
+::selection {
+  background: rgba(125, 255, 154, 0.35);
+  color: #fff;
+}
+
+/* ── type ─────────────────────────────────────────────────────────────── */
+.rs-label {
+  margin: 0;
+  font: var(--t-label);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* a label with the pixel bullet (kickers, shelf labels); flex, so a
+   kicker that wraps keeps its text beside the bullet */
+.rs-kick {
+  display: flex;
+  align-items: flex-start;
+}
+
+.rs-kick::before {
+  content: "";
+  display: block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 8px 8px 0 0;
+  background: currentColor;
+  clip-path: polygon(2px 0, 6px 0, 6px 2px, 8px 2px, 8px 6px, 6px 6px, 6px 8px, 2px 8px, 2px 6px, 0 6px, 0 2px, 2px 2px);
+}
+
+.rs-mark {
+  color: var(--accent);
+  box-shadow: inset 0 -4px 0 #1c3a26;
+}
+
+.rs-me {
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.rs-caret,
+.rs-blink {
+  animation: rs-blink 1s steps(1) infinite;
+}
+
+@keyframes rs-blink {
+  50% { opacity: 0; }
+}
+
+/* ── motion primitives ────────────────────────────────────────────────── */
+
+/* decoding text: the real text keeps the layout, the scramble overlays it */
+.rs-decode {
+  position: relative;
+  display: inline-block;
+}
+
+p.rs-decode,
+h1.rs-decode,
+h2.rs-decode,
+h3.rs-decode {
+  display: block;
+}
+
+.rs-decode__text.is-hidden { visibility: hidden; }
+
+.rs-decode__live {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Block lettering (components/AsciiTitle.jsx): the title is drawn on a
+   canvas sized in whole blocks; --title-cell caps the block size in CSS
+   px, --title-min is the smallest before words wrap onto more lines, and
+   --title-join: 1 lets the lines run together when that fits. */
+.rs-atitle {
+  display: block;
+  width: 100%;
+  line-height: 0;
+}
+
+.rs-atitle canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* visually hidden, still read out */
+.rs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Pixel sticker: upright text on a stepped parallelogram. Every edge is
+   axis-aligned (7px rises, 2px runs), so it stays crisp at any position;
+   a hard shadow of the same shape sits behind it. */
+.rs-sticker {
+  --tone: var(--accent);
+  --slant: polygon(
+    6px 0, 100% 0, 100% 7px, calc(100% - 2px) 7px, calc(100% - 2px) 14px, calc(100% - 4px) 14px,
+    calc(100% - 4px) 21px, calc(100% - 6px) 21px, calc(100% - 6px) 100%, 0 100%, 0 21px, 2px 21px,
+    2px 14px, 4px 14px, 4px 7px, 6px 7px
+  );
+  position: relative;
+  display: inline-flex;
+  height: 28px;
+  font-family: "PixelHead2", monospace;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #041007;
+  isolation: isolate;
+  opacity: 0;
+  transition: transform 0.12s steps(2, end);
+}
+
+.rs-sticker--back {
+  --slant: polygon(
+    0 0, calc(100% - 6px) 0, calc(100% - 6px) 7px, calc(100% - 4px) 7px, calc(100% - 4px) 14px,
+    calc(100% - 2px) 14px, calc(100% - 2px) 21px, 100% 21px, 100% 100%, 6px 100%, 6px 21px, 4px 21px,
+    4px 14px, 2px 14px, 2px 7px, 0 7px
+  );
+}
+
+.rs-sticker::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--plate-shadow);
+  clip-path: var(--slant);
+  transform: translate(4px, 4px);
+  transition: transform 0.12s steps(2, end);
+}
+
+.rs-sticker__face {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 1px 14px 0;
+  background: var(--tone);
+  clip-path: var(--slant);
+}
+
+.rs-sticker.is-in {
+  opacity: 1;
+  animation: rs-sticker 0.4s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms) backwards;
+}
+
+@keyframes rs-sticker {
+  0% { opacity: 0; transform: translate(-8px, 8px); }
+  1% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+
+.rs-sticker.is-in:hover { transform: translate(-2px, -2px); }
+.rs-sticker.is-in:hover::before { transform: translate(6px, 6px); }
+
+/* pixel sparkles */
+.rs-sparkle {
+  display: inline-block;
+  pointer-events: none;
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rs-twinkle 2.6s steps(1) infinite;
+}
+
+@keyframes rs-twinkle {
+  0%, 58%, 100% { transform: scale(1); opacity: 1; }
+  66% { transform: scale(0.5); opacity: 0.6; }
+  74% { transform: scale(1.3); opacity: 1; }
+  84% { transform: scale(0.8); }
+}
+
+/* scroll progress along the top edge */
+.rs-progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  z-index: 1000001;
+  pointer-events: none;
+}
+
+.rs-progress span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* ── buttons & chips ──────────────────────────────────────────────────── */
+.rs-btn,
+.rs-btn:hover,
+.rs-chip,
+.rs-chip:hover {
+  text-decoration: none;
+}
+
+.rs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font: var(--t-ui);
+  letter-spacing: 0;
+  color: var(--accent);
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition: translate 0.12s steps(2, end);
+}
+
+.rs-btn:hover {
+  color: var(--accent);
+  translate: -2px -2px;
+  border-image: var(--pf-lgh3) var(--geo-lg3);
+}
+
+.rs-btn--solid,
+.rs-btn--solid:hover {
+  color: #041007;
+}
+
+.rs-btn:active,
+.rs-chip:active { translate: 2px 2px; }
+
+.rs-btn:active { border-image: var(--pf-lg1) var(--geo-lg1); }
+.rs-chip:active { border-image: var(--pf-sm0) var(--geo-sm0); }
+
+
+
+.rs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px;
+  font: var(--t-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: translate 0.12s steps(2, end);
+}
+
+.rs-chip:hover {
+  color: var(--accent);
+  translate: -2px -2px;
+  border-image: var(--pf-smh2) var(--geo-sm2);
+}
+
+.rs-chip--solid,
+.rs-chip--solid:hover { color: #041007; }
+
+
+
+.rs-btn:focus-visible,
+.rs-chip:focus-visible,
+.rs-index a:focus-visible,
+.rs-pbtn:focus-visible,
+.rs-shelf__item:focus-visible,
+.rs-slider input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ── panels ───────────────────────────────────────────────────────────── */
+.rs-panel {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  padding: 2px; /* content stays a unit off the line, clear of the notches */
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.rs-panel__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  padding: 4px 8px 4px 10px;
+  box-sizing: border-box;
+  background: var(--panel-2);
+  border-bottom: 2px solid var(--frame);
+  /* stage titles are sentences: the bold 16px face, narrower than labels */
+  font: 16px/24px "PixelHead2", monospace;
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+.rs-panel__title { min-width: 0; }
+
+.rs-panel__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.rs-panel__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--t-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.rs-panel__status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  animation: rs-blink 1.4s steps(1) infinite;
+}
+
+.rs-panel__dots {
+  display: flex;
+  gap: 4px;
+}
+
+.rs-panel__dots i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: var(--frame-hi);
+  clip-path: polygon(2px 0, 8px 0, 8px 2px, 10px 2px, 10px 8px, 8px 8px, 8px 10px, 2px 10px, 2px 8px, 0 8px, 0 2px, 2px 2px);
+}
+
+.rs-panel__dots i:first-child {
+  background: var(--accent);
+}
+
+/* viewfinder corners on interactive screens */
+.rs-stage::before,
+.rs-stage::after,
+.rs-console::before,
+.rs-console::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+}
+
+.rs-stage::before,
+.rs-console::before {
+  top: -9px;
+  left: -9px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.rs-stage::after,
+.rs-console::after {
+  right: -15px;
+  bottom: -15px;
+  border-left: 0;
+  border-top: 0;
+}
+
+/* ── stage screen ─────────────────────────────────────────────────────── */
+.rs-stage__screen {
+  position: relative;
+  height: var(--stage-h, 420px);
+  overflow: hidden;
+  background: #07100a;
+}
+
+/* The tube powers on the first time it is seen: a line that opens out to
+   the full picture. Until then a standby line blinks. */
+.rs-stage__tube {
+  position: absolute;
+  inset: 0;
+}
+
+.rs-stage__screen.is-off .rs-stage__tube { clip-path: inset(49.4% 0 49.4% 0); }
+
+.rs-stage__screen.is-on .rs-stage__tube { animation: rs-crt 0.6s steps(8, end) both; }
+
+.rs-stage__screen.is-off::after {
+  content: "";
+  position: absolute;
+  left: 46%;
+  right: 46%;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: var(--accent);
+  animation: rs-blink 1.2s steps(1) infinite;
+}
+
+@keyframes rs-crt {
+  0% { clip-path: inset(49.4% 47% 49.4% 47%); }
+  30% { clip-path: inset(49.4% 0 49.4% 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+
+/* z-index gives the canvas (and the in-scene HTML labels drei appends to
+   it, which carry huge z-indexes) its own layer under the HUD. */
+.rs-stage__canvas {
+  position: absolute !important;
+  inset: 0;
+  z-index: 1;
+}
+
+.rs-stage__canvas canvas { image-rendering: pixelated; }
+
+.rs-stage__boot,
+.rs-stage__fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: var(--t-label);
+  color: var(--crt-dim);
+}
+
+.rs-stage__controls {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 12px;
+  background: var(--panel-2);
+  border-top: 2px solid var(--frame);
+  color: var(--crt-text);
+  font: var(--t-body);
+  box-sizing: border-box;
+}
+
+/* ── HUD ──────────────────────────────────────────────────────────────── */
+.rs-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  font: var(--t-body);
+  color: var(--crt-text);
+}
+
+.rs-hud__tl,
+.rs-hud__tr,
+.rs-hud__bl,
+.rs-hud__br {
+  position: absolute;
+}
+
+.rs-hud__tl { top: 10px; left: 12px; }
+.rs-hud__tr { top: 10px; right: 12px; display: grid; gap: 2px; justify-items: end; text-align: right; }
+.rs-hud__bl { bottom: 10px; left: 12px; }
+.rs-hud__br { bottom: 10px; right: 12px; text-align: right; }
+
+.rs-hud__name {
+  font: var(--t-label);
+  text-transform: uppercase;
+  color: var(--crt-phosphor);
+}
+
+.rs-hud__sub {
+  margin-top: 0;
+  font: 16px/24px "PixelNormal", monospace;
+  text-transform: uppercase;
+  color: var(--crt-dim);
+}
+
+.rs-hud__stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  font: 16px/24px "PixelNormal", monospace;
+  text-transform: uppercase;
+}
+
+.rs-hud__label { color: var(--crt-dim); }
+
+.rs-hud__value {
+  font: 16px/24px "PixelHead2", monospace;
+}
+
+.rs-hud__barrow {
+  display: grid;
+  grid-template-columns: 72px 64px 40px;
+  align-items: center;
+  gap: 8px;
+  font: 16px/24px "PixelNormal", monospace;
+  text-transform: uppercase;
+}
+
+.rs-hud__barrow .rs-hud__value { text-align: right; }
+
+.rs-hud__bar {
+  position: relative;
+  height: 8px;
+  background: #16261b;
+  border: 2px solid #000;
+}
+
+.rs-hud__bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  transition: width 0.35s steps(8);
+}
+
+/* each swatch group is one span, so a wrap never strands a swatch */
+.rs-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  font: 16px/24px "PixelNormal", monospace;
+  text-transform: uppercase;
+  color: var(--crt-dim);
+}
+
+.rs-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.rs-legend i {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  clip-path: polygon(2px 0, 8px 0, 8px 2px, 10px 2px, 10px 8px, 8px 8px, 8px 10px, 2px 10px, 2px 8px, 0 8px, 0 2px, 2px 2px);
+}
+
+/* a solid HUD box, so in-scene labels pass behind it rather than through it */
+.rs-legend--stack {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+  padding: 2px 6px;
+  line-height: 20px;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm0) var(--geo-sm0);
+}
+
+
+/* stepped colour ramp (sandbox layers) */
+.rs-steps {
+  display: grid;
+  gap: 4px;
+  padding: 4px 8px 8px;
+  font: 16px/24px "PixelNormal", monospace;
+  text-transform: uppercase;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.rs-steps__name { color: var(--crt-text); }
+
+.rs-steps__row { display: flex; }
+
+.rs-steps__row i {
+  display: block;
+  width: 16px;
+  height: 10px;
+}
+
+.rs-steps__ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--crt-dim);
+}
+
+/* model parameters (sandbox) */
+.rs-params {
+  position: absolute;
+  left: 12px;
+  top: 64px;
+  display: grid;
+  gap: 8px;
+  width: min(360px, calc(100% - 24px));
+  padding: 8px 12px 12px;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.rs-params__hint {
+  margin: 0;
+  font: var(--t-body);
+  color: var(--crt-dim);
+}
+
+/* in-scene labels (drei Html) */
+.rs-tag {
+  display: inline-block;
+  padding: 0 4px;
+  font: 16px/20px "PixelNormal", monospace;
+  white-space: nowrap;
+  color: #e9fbe9;
+  user-select: none;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm0) var(--geo-sm0);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.rs-tag.is-on {
+  color: #041007;
+}
+
+.rs-tag--best {
+  padding: 0 6px;
+  font-family: "PixelHead2", monospace;
+  color: #1a1400;
+}
+
+.rs-tag--info {
+  padding: 2px 6px 4px;
+  text-align: center;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+}
+
+.rs-axis {
+  padding: 0 4px;
+  font: 16px/20px "PixelHead2", monospace;
+  white-space: nowrap;
+  color: var(--crt-text);
+  user-select: none;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm0) var(--geo-sm0);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* long axis names stack onto two lines instead of running off the view */
+.rs-axis--wrap {
+  display: block;
+  width: min-content;
+  white-space: normal;
+  text-align: center;
+}
+
+.rs-axis--tick {
+  font: 16px/20px "PixelNormal", monospace;
+  color: var(--crt-dim);
+  border-image: none;
+  border-color: transparent;
+}
+
+/* ── stage controls ───────────────────────────────────────────────────── */
+.rs-ctl {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rs-ctl__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--crt-dim);
+}
+
+.rs-ctl__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.rs-ctl--hint {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  color: var(--crt-dim);
+}
+
+.rs-ctl--hint .rs-blink { color: var(--crt-phosphor); }
+
+.rs-ctl__aside {
+  margin-left: auto;
+  color: var(--crt-dim);
+  white-space: nowrap;
+}
+
+.rs-ctl__sep {
+  width: 2px;
+  height: 20px;
+  background: var(--frame);
+}
+
+/* running text with live numbers, so it flows as text, not flex items */
+.rs-ctl__note {
+  display: block;
+  font: var(--t-body);
+  color: var(--crt-dim);
+}
+
+.rs-ctl__note .rs-ctl__aside {
+  float: right;
+  margin-left: 16px;
+}
+
+.rs-ctl__note strong {
+  font-family: "PixelHead2", monospace;
+  font-weight: 400;
+  color: var(--crt-text);
+}
+
+.rs-ctl__aside { font: 16px/24px "PixelNormal", monospace; text-transform: uppercase; }
+
+.rs-pbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px;
+  font: 16px/20px "PixelHead2", monospace;
+  text-transform: uppercase;
+  color: var(--tone, var(--crt-text));
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition: translate 0.12s steps(2, end);
+}
+
+.rs-pbtn:hover {
+  translate: -2px -2px;
+  border-image: var(--pf-smh2) var(--geo-sm2);
+}
+
+.rs-pbtn:active {
+  translate: 2px 2px;
+  border-image: var(--pf-sm0) var(--geo-sm0);
+}
+
+.rs-pbtn.is-on {
+  color: #06120a;
+}
+
+.rs-pbtn--ghost { border-image: var(--pf-sm0) var(--geo-sm0); opacity: 0.85; }
+
+/* touch arrow pad (sandbox) */
+.rs-pad {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.rs-pad .rs-pbtn {
+  min-width: 34px;
+  padding: 4px 0 3px;
+}
+
+.rs-slider {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 16px/24px "PixelNormal", monospace;
+  text-transform: uppercase;
+  color: var(--crt-dim);
+}
+
+.rs-slider input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  margin: 0;
+  background: linear-gradient(90deg, var(--tone, var(--crt-phosphor)) var(--pct), #16261b var(--pct));
+  border: 2px solid #000;
+  outline: none;
+}
+
+.rs-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 20px;
+  background: var(--crt-text);
+  border: 2px solid #000;
+  box-shadow: 2px 2px 0 #000;
+}
+
+.rs-slider input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 20px;
+  background: var(--crt-text);
+  border: 2px solid #000;
+  border-radius: 0;
+  box-shadow: 2px 2px 0 #000;
+}
+
+.rs-slider__value {
+  min-width: 4ch;
+  font: var(--t-ui);
+  text-align: right;
+  color: var(--crt-text);
+}
+
+/* ── optimisation console: flowchart | live run, in one window ────────── */
+.rs-console {
+  display: flex;
+  flex-direction: column;
+}
+
+.rs-console__panes {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: var(--slide-stage-h);
+}
+
+.rs-console__left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg-2);
+  border-right: 2px solid var(--frame);
+}
+
+/* the whole flowchart, scaled to fit and centred in its pane */
+.rs-flowview {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.rs-flow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.rs-flow__bg,
+.rs-flow__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rs-flow__svg path {
+  fill: none;
+  stroke-linecap: square;
+}
+
+.rs-flow__done path {
+  stroke: #5f9c73;
+  stroke-width: 2;
+}
+
+.rs-flow__now path {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+
+.rs-flow__run path {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 8;
+  animation: rs-dash 0.7s steps(7) infinite;
+}
+
+.rs-flow__target {
+  fill: rgba(125, 255, 154, 0.08);
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: 8 6;
+  animation: rs-dash 0.9s steps(7) infinite;
+}
+
+@keyframes rs-dash {
+  to { stroke-dashoffset: -14; }
+}
+
+.rs-console__step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 64px;
+  grid-template-areas:
+    "label label label"
+    "pips detail gen";
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  background: var(--panel-2);
+  border-top: 2px solid var(--frame);
+  font: 16px/24px "PixelNormal", monospace;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.rs-console__pips {
+  grid-area: pips;
+  display: flex;
+  gap: 4px;
+}
+
+.rs-console__pips i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: var(--frame);
+  clip-path: polygon(2px 0, 8px 0, 8px 2px, 10px 2px, 10px 8px, 8px 8px, 8px 10px, 2px 10px, 2px 8px, 0 8px, 0 2px, 2px 2px);
+}
+
+.rs-console__pips i.is-done {
+  background: var(--frame-hi);
+}
+
+.rs-console__pips i.is-now {
+  background: var(--accent);
+  animation: rs-blink 0.9s steps(1) infinite;
+}
+
+.rs-console__label {
+  grid-area: label;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 16px/24px "PixelHead2", monospace;
+  white-space: nowrap;
+  color: var(--accent);
+}
+
+.rs-console__detail {
+  grid-area: detail;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rs-console__gen {
+  grid-area: gen;
+  position: relative;
+  height: 10px;
+  border: 2px solid var(--frame-hi);
+}
+
+.rs-console__gen span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+  transition: width 0.2s steps(4);
+}
+
+.rs-stage--lab.rs-stage__screen { height: auto; }
+
+/* plan inset in the lab HUD */
+.rs-plan {
+  padding: 4px 8px 8px;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.rs-plan__title {
+  margin-bottom: 8px;
+  font: 16px/24px "PixelHead2", monospace;
+  white-space: nowrap;
+  color: var(--crt-phosphor);
+}
+
+.rs-plan__title span {
+  font-family: "PixelNormal", monospace;
+  color: var(--crt-dim);
+}
+
+.rs-plan__body {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.rs-plan__grid {
+  display: grid;
+  gap: 2px;
+  width: 92px;
+  flex: none;
+  background: #000;
+  border: 2px solid #000;
+}
+
+.rs-plan__grid i {
+  display: block;
+  aspect-ratio: 1;
+  background: #1a2a20;
+}
+
+.rs-plan__grid i.is-gi { background: var(--crt-phosphor); }
+.rs-plan__grid i.is-blocked { background: repeating-linear-gradient(45deg, #cfeed6 0 1px, #25352b 1px 4px); }
+.rs-plan__grid i.is-outlet { outline: 1px solid var(--crt-gold); outline-offset: -1px; }
+
+.rs-plan__f {
+  display: grid;
+  gap: 0;
+  font: 16px/24px "PixelNormal", monospace;
+  white-space: nowrap;
+}
+
+/* ── slides ───────────────────────────────────────────────────────────── */
+.rs-slide {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--header) + 20px) 0 32px;
+  box-sizing: border-box;
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* where a slide ends: a scale rule across the content column */
+.rs-slide::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: max(var(--gutter-l), calc((100% - var(--maxw)) / 2 + var(--gutter-l)));
+  right: max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter)));
+  bottom: 0;
+  height: 10px;
+  background: var(--px-rule-bg);
+  pointer-events: none;
+}
+
+/* the interactive ASCII field, one layer behind the whole page */
+.rs-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rs-field canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.rs-deck {
+  position: relative;
+  z-index: 1;
+}
+
+.rs-slide__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 var(--gutter) 0 var(--gutter-l);
+  box-sizing: border-box;
+}
+
+.rs-slide__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 28px 44px;
+  align-items: start;
+}
+
+.rs-slide__grid--wide { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+/* the method slide: the console has the slide to itself (its text sits
+   beside the title) */
+.rs-slide__grid--method { grid-template-columns: minmax(0, 1fr); }
+
+.rs-slide__stage { min-width: 0; }
+
+.rs-slide__text {
+  position: relative;
+  min-width: 0;
+}
+
+.rs-slide__desc {
+  margin: 0 0 8px;
+  font: var(--t-body);
+  color: var(--body);
+}
+
+.rs-note {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  font: var(--t-body);
+  color: var(--dim);
+  background: var(--bg);
+  border-left: 4px solid var(--accent);
+}
+
+.rs-note span {
+  display: block;
+  margin-bottom: 4px;
+  font: var(--t-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* ── slide head ───────────────────────────────────────────────────────── */
+.rs-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px 24px;
+  margin: 0 0 24px;
+}
+
+/* big index numeral: flat fill, hard offset shadow */
+.rs-head__index {
+  font-family: "PixelHead2", monospace;
+  font-size: 96px;
+  line-height: 0.75; /* whole pixels at 96, 64 and 48px */
+  letter-spacing: 0;
+  color: var(--frame-hi);
+  text-shadow: 6px 6px 0 var(--plate-shadow);
+  user-select: none;
+}
+
+.rs-head__main { min-width: 0; }
+
+.rs-head__kicker { margin-bottom: 12px; }
+
+.rs-head {
+  --title-cell: 4;
+  --title-min: 2;
+}
+
+.rs-head__title { margin: 0; }
+
+.rs-head__side {
+  display: grid;
+  justify-items: end;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+
+.rs-head__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 10px;
+}
+
+.rs-head__meta {
+  margin: 0;
+  font: var(--t-label);
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+/* a few lines of text in place of the tags (the method slide) */
+.rs-head__side--text {
+  justify-items: start;
+  max-width: 34rem;
+}
+.rs-head__side--text .rs-slide__desc { margin: 0; }
+
+/* ── shelf: papers and design cases as pixel sprites ──────────────────── */
+/* not positioned: the abstract sheet anchors to the whole text column */
+.rs-shelf {
+  container-type: inline-size;
+  margin-top: 6px;
+}
+
+.rs-shelf__label { margin-bottom: 4px; }
+
+/* Sprites stand on a plank. Each item is exactly as wide as the pixels
+   its sprite uses (a closed book 36 of its 56 columns, an open one 53, a
+   board 52, all at 2x), so neighbours never overlap; opening a book widens
+   its slot in step with the cover. Too narrow a column wraps the row onto
+   a second plank. Each sprite's ground line sits on the plank's top edge,
+   88px down an item. */
+.rs-shelf__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+  padding: 0 8px;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 88px,
+    var(--frame-hi) 88px 90px,
+    var(--panel-2) 90px 110px,
+    var(--plate-shadow) 110px 114px,
+    transparent 114px 118px
+  );
+}
+
+.rs-shelf__item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex: none;
+  height: 110px;
+  padding: 0 0 20px;
+  margin: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.rs-shelf__item.is-on { z-index: 2; }
+
+/* the sprite's ground line (16px up a book's canvas, 8px up a board's)
+   lands on the plank; the button, not its overhang, takes the pointer */
+.rs-shelf__item .rs-iso {
+  flex: none;
+  pointer-events: none;
+}
+
+.rs-shelf__item--book { width: 72px; }
+.rs-shelf__item--book .rs-iso { margin: 0 0 -14px -34px; }
+.rs-shelf__item--book.is-on { width: 106px; }
+.rs-shelf__item--book.is-on .rs-iso { margin-left: 0; }
+.rs-shelf__item--frame { width: 104px; }
+.rs-shelf__item--frame .rs-iso { margin: 0 0 -6px -2px; }
+
+.rs-shelf__item,
+.rs-shelf__item .rs-iso {
+  transition: width 0.33s steps(6, end), margin 0.33s steps(6, end);
+}
+
+.rs-shelf__code {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 3;
+  padding: 0 4px;
+  transform: translateX(-50%);
+  font: 16px/20px "PixelHead2", monospace;
+  white-space: nowrap;
+  color: var(--dim);
+}
+
+.rs-shelf__item:hover .rs-shelf__code { color: var(--text); }
+
+.rs-shelf__item.is-on .rs-shelf__code {
+  color: #041007;
+  background: var(--accent);
+}
+
+.rs-iso {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* narrow columns: tighter spacing before anything wraps */
+@container (max-width: 470px) {
+  .rs-shelf__row {
+    column-gap: 4px;
+    padding: 0 4px;
   }
-  
-.research_item {
-    /* Add styles for individual research items */
-    border-bottom: 1px solid #ccc; /* Example for the separator line */
+}
+
+@container (max-width: 390px) {
+  .rs-shelf__row {
+    column-gap: 2px;
+    padding: 0;
   }
-  
-.research_content {
-    /* Add styles for the content section */
-    padding: 1rem;
+}
+
+.rs-shelf__detail {
+  padding: 14px 2px 0;
+}
+
+.rs-shelf__kicker {
+  margin-bottom: 6px;
+  color: var(--accent);
+}
+
+.rs-shelf__title {
+  margin: 0 0 8px;
+  font-family: "PixelHead2", monospace;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.rs-shelf__meta {
+  margin: 0;
+  font: var(--t-body);
+  color: var(--dim);
+}
+
+.rs-shelf__meta em {
+  font-style: italic;
+  color: var(--text);
+}
+
+.rs-shelf__award { color: #ffc24a; }
+.rs-shelf__award-icon { margin-right: 8px; }
+
+.rs-shelf__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* a single item: sprite beside its record */
+.rs-shelf--compact {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "label label"
+    "row detail";
+  align-items: end;
+  column-gap: 16px;
+}
+
+.rs-shelf--compact .rs-shelf__label { grid-area: label; }
+
+/* one item: its code is on the plank and its journal in the record */
+.rs-shelf--compact .rs-shelf__kicker { display: none; }
+.rs-shelf--compact .rs-shelf__row { grid-area: row; }
+
+.rs-shelf--compact .rs-shelf__detail {
+  grid-area: detail;
+  align-self: end;
+  padding: 0;
+}
+
+/* phones: stack like a full shelf, the page scrolls freely there; every
+   book keeps an open book's slot, so picking another never rewraps the row */
+@media (max-width: 640px) {
+  .rs-shelf--compact { display: block; }
+  .rs-shelf--compact .rs-shelf__detail { padding-top: 14px; }
+  .rs-shelf__item--book,
+  .rs-shelf__item--book.is-on { width: 106px; }
+  .rs-shelf__item--book .rs-iso,
+  .rs-shelf__item--book.is-on .rs-iso { margin-left: 0; }
+}
+
+/* abstract / details sheet, laid over the text column */
+.rs-shelf__sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: rs-sheet 0.2s steps(3, end);
+}
+
+@keyframes rs-sheet {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.rs-shelf__sheet-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  padding: 4px 6px 4px 10px;
+  box-sizing: border-box;
+  background: var(--panel-2);
+  border-bottom: 2px solid var(--frame);
+}
+
+.rs-shelf__sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px;
+  font: var(--t-body);
+  color: var(--body);
+  overscroll-behavior: contain; /* reading to the end never flips the slide */
+  scrollbar-color: var(--frame-hi) var(--panel);
+  scrollbar-width: thin;
+}
+
+/* the sheet covers the whole text column, so it needs the column's box */
+.rs-slide__text:has(.rs-shelf__sheet) { min-height: 320px; }
+
+/* ── hero ─────────────────────────────────────────────────────────────── */
+.rs-hero {
+  padding: 0;
+  min-height: 560px;
+  background: var(--bg);
+}
+
+.rs-hero__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.rs-hero__canvas canvas { image-rendering: pixelated; }
+
+.rs-hero__content {
+  position: absolute;
+  z-index: 2;
+  left: max(var(--gutter-l), calc((100% - var(--maxw)) / 2 + var(--gutter)));
+  top: calc(50% + var(--header) / 2);
+  width: min(720px, 54%);
+  transform: translateY(calc(-50% + (var(--p, 0.5) - 0.5) * -150px));
+  opacity: calc(1 - (var(--p, 0.5) - 0.5) * 1.6);
+  pointer-events: none;
+}
+
+.rs-hero__content a { pointer-events: auto; }
+
+.rs-hero__kicker { margin-bottom: 18px; }
+
+.rs-hero__title {
+  --title-cell: 6;
+  --title-min: 3;
+  margin: 0 0 22px;
+}
+
+.rs-hero__sub {
+  max-width: 560px;
+  margin: 8px 0 16px;
+  font: 32px/40px "PixelHead2", monospace;
+  color: var(--accent);
+}
+
+.rs-hero__lead {
+  max-width: 34rem;
+  margin: 0 0 24px;
+  padding: 8px 12px;
+  font: var(--t-body);
+  color: var(--body);
+  background: var(--bg);
+  border-left: 4px solid var(--accent);
+}
+
+.rs-hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.rs-hero__sticker {
+  position: absolute;
+  top: 30px;
+  right: 4%;
+}
+
+.rs-hero__spark { position: absolute; z-index: 2; }
+.rs-hero__spark--a { left: 47%; top: 19%; }
+.rs-hero__spark--b { right: 31%; top: 13%; }
+
+.rs-hero__hud {
+  position: absolute;
+  z-index: 2;
+  right: 28px;
+  bottom: 24px;
+  display: grid;
+  gap: 0;
+  justify-items: end;
+  padding: 4px 10px 8px;
+  font: 16px/24px "PixelNormal", monospace;
+  text-transform: uppercase;
+  color: var(--dim);
+  pointer-events: none;
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.rs-hero__hud-v { color: var(--accent); }
+
+.rs-hero__scroll,
+.rs-hero__scroll:hover {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font: var(--t-label);
+  color: var(--dim);
+  text-decoration: none;
+}
+
+.rs-hero__scroll i {
+  width: 4px;
+  height: 28px;
+  background: linear-gradient(var(--accent) 50%, transparent 0) 0 0 / 4px 8px;
+  animation: rs-scrollcue 1.1s steps(4) infinite;
+}
+
+@keyframes rs-scrollcue {
+  to { background-position: 0 8px; }
+}
+
+/* ── section index (slide dots) ───────────────────────────────────────── */
+.rs-index {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s steps(2, end);
+}
+
+.rs-index.is-live {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rs-index a,
+.rs-index a:hover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  text-decoration: none;
+  font: var(--t-ui);
+  color: var(--text);
+}
+
+.rs-index__n {
+  width: 36px;
+  padding: 2px 0;
+  text-align: center;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* out of flow, so every number box lines up on the right */
+.rs-index__l {
+  position: absolute;
+  right: calc(100% + 8px);
+  padding: 2px 8px;
+  white-space: nowrap;
+  font: var(--t-label);
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.rs-index a:hover .rs-index__l { opacity: 1; }
+
+.rs-index a.is-on .rs-index__n {
+  color: #041007;
+}
+
+/* ── footer ───────────────────────────────────────────────────────────── */
+.rs-eof {
+  padding: 40px 0 72px;
+}
+
+.rs-eof__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* ── desktop: a deck of slides, one per screen ────────────────────────── */
+/* Each slide is exactly one screen tall: the head takes what it needs and
+   the stage and text share the rest, so the 3D screens grow and shrink
+   with the window instead of pushing the page. The page itself stops
+   scrolling; lib/deck.js moves the whole stack one slide per gesture, on
+   an eased transform (the same media query switches it on). */
+@media (min-width: 900px) and (min-height: 500px) {
+  .rs-page.is-deck {
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    overflow: clip;
   }
-  
-.research_title {
-    font-size: 1.5rem;
-    font-weight: bold;
-    margin-bottom: 0.5rem;
-    text-align: left;
+
+  .rs-page.is-deck .rs-deck {
+    transition: transform 0.75s cubic-bezier(0.65, 0, 0.35, 1);
+    will-change: transform;
   }
-  
-.research_meta {
-    font-style: italic;
-    margin-bottom: 1rem;
+
+  .rs-page.is-deck .rs-progress span {
+    transition: transform 0.75s cubic-bezier(0.65, 0, 0.35, 1);
   }
-  
-.research_date {
-    /* Styles for the date */
-    font-style: oblique;
-    margin-right: 0.5cm;
+
+  /* The hero text's scroll parallax (--p) needs a scrolling page; in the
+     deck the page never scrolls, so --p would freeze at whatever it read
+     mid-move (the text left faded over the landscape). Keep it at rest. */
+  .rs-page.is-deck .rs-hero__content {
+    transform: translateY(-50%);
+    opacity: 1;
   }
-  
-.research_authors {
-    /* Styles for the authors */
-    font-style: italic;
-    text-align: left;
+
+  .rs-slide {
+    height: 100vh;
+    height: 100svh;
+    min-height: 0;
   }
-  
-.research_abstract {
-    /* Styles for the abstract */
-    margin-bottom: 1rem;
+
+  /* The header band only holds the logo and the menu button, so it reads
+     as part of the top margin: the gaps above the kicker and below the
+     panels (with their shadow) come out even. */
+  .rs-slide:not(.rs-hero) { padding: 64px 0 70px; }
+
+  .rs-slide__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
   }
-  
-.research_visual {
-    /* Add styles for the visual/images section */
-    padding-left: 15px; /* Adjust as necessary */
+
+  .rs-head { flex: none; }
+
+  .rs-slide__grid {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
   }
-  
+
+  .rs-slide__stage {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .rs-slide__stage > *,
+  .rs-slide__stage .cg > .rs-stage {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .rs-slide__stage .rs-stage__screen {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+  }
+
+  .rs-slide__stage .rs-stage__controls { min-height: 72px; }
+
+  .rs-console__panes {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+  }
+
+  /* text column: fits by design; scrolls rather than clips if it can't */
+  .rs-slide__text {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .rs-slide__text::-webkit-scrollbar { display: none; }
+
+  .rs-slide__text > .rs-shelf { margin-top: auto; }
+  .rs-slide__text > .rs-slide__desc:first-child + .rs-shelf,
+  .rs-slide__text > .rs-note + .rs-shelf { margin-top: 6px; }
+
+  .rs-slide__text:has(.rs-shelf__sheet) { overflow: hidden; }
+}
+
+/* shorter desktop windows: tighten the head and the shelf records */
+@media (min-width: 900px) and (min-height: 500px) and (max-height: 799.98px) {
+  .rs-slide:not(.rs-hero) { padding: 62px 0 68px; }
+  .rs-head { margin-bottom: 16px; }
+  .rs-head__index { font-size: 64px; }
+  /* the title runs as one line when it fits */
+  .rs-head {
+    --title-cell: 3;
+    --title-join: 1;
+  }
+  .rs-head__kicker { margin-bottom: 8px; }
+  .rs-head__side { gap: 8px; }
+  .rs-slide__desc { margin-bottom: 8px; line-height: 22px; }
+  .rs-note { line-height: 22px; }
+  .rs-slide__stage .rs-stage__controls { min-height: 64px; }
+  .rs-shelf .rs-shelf__label,
+  .rs-shelf .rs-shelf__kicker { display: none; }
+  .rs-shelf__detail { padding-top: 8px; }
+  .rs-shelf__title { margin-bottom: 4px; }
+  .rs-shelf__meta:not(:last-of-type) { display: none; }
+  .rs-shelf__actions { margin-top: 6px; }
+  .rs-hero__title { --title-cell: 6; }
+}
+
+/* Compact windows, e.g. a 1366×768 screen or a 1080p laptop at 150%
+   scaling (about 580-610px left for the page): the head drops its
+   kicker, bars and paddings tighten, and a text column that still can't
+   fit scrolls with a visible scrollbar instead of breaking the slide. */
+@media (min-width: 900px) and (min-height: 500px) and (max-height: 659.98px) {
+  .rs-slide:not(.rs-hero) { padding: 58px 0 56px; }
+  .rs-head { margin-bottom: 10px; }
+  .rs-head .rs-head__kicker { display: none; }
+  .rs-head__index { font-size: 48px; }
+  /* stage HUDs keep their name and figures; the sub-line would collide */
+  .rs-hud__sub { display: none; }
+  .rs-panel__bar { padding: 4px 10px 3px 12px; }
+  .rs-panel__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rs-slide__stage .rs-stage__controls {
+    min-height: 52px;
+    padding: 6px 10px;
+  }
+  .rs-slide__desc { margin-bottom: 8px; }
+  .rs-note { padding: 6px 10px; }
+  .rs-shelf__detail { padding-top: 6px; }
+  .rs-slide__text {
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--frame-hi) transparent;
+  }
+  .rs-hero__kicker { margin-bottom: 12px; }
+  .rs-hero__title { --title-cell: 5; }
+  .rs-head { --title-cell: 2; }
+  .rs-hero__sub {
+    margin: 4px 0 12px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .rs-hero__lead {
+    margin-bottom: 16px;
+    line-height: 24px;
+  }
+}
+
+/* short and narrower: the tags and meta give their row to the stages */
+@media (min-width: 900px) and (max-width: 1199.98px) and (min-height: 500px) and (max-height: 799.98px) {
+  .rs-head .rs-head__side { display: none; }
+}
+
+/* ── responsive ───────────────────────────────────────────────────────── */
+/* Display sizes step in whole multiples of the font's 16px grid; clamp()
+   would land on fractional sizes and blur the pixel glyphs. */
+@media (min-width: 1680px) {
+  .rs-page { --maxw: 1480px; }
+  .rs-hero__title { --title-cell: 7; }
+}
+
+@media (max-width: 1439.98px) {
+  .rs-hero__title { --title-cell: 5; }
+}
+
+@media (max-width: 1359.98px) {
+  .rs-index { display: none; }
+}
+
+@media (max-width: 1199.98px) {
+  .rs-page { --gutter: 32px; }
+  .rs-hero__title { --title-cell: 5; }
+  .rs-head__index { font-size: 64px; }
+  .rs-slide__grid { gap: 24px 32px; }
+  /* tags and meta drop under the title */
+  .rs-head { grid-template-columns: auto minmax(0, 1fr); }
+  .rs-head__side {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-items: start;
+    gap: 8px 16px;
+    padding: 0;
+  }
+  .rs-head__tags { justify-content: flex-start; }
+}
+
+/* single column: stage above text */
+@media (max-width: 899.98px) {
+  .rs-page { --gutter: 24px; }
+  .rs-slide { padding-bottom: 48px; }
+  .rs-slide__grid,
+  .rs-slide__grid--wide,
+  .rs-slide__grid--method { grid-template-columns: minmax(0, 1fr); }
+  .rs-slide__desc { max-width: 42rem; }
+  .rs-console__panes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    height: auto;
+  }
+  .rs-console__left {
+    border-right: 0;
+    border-bottom: 2px solid var(--frame);
+  }
+  .rs-flowview {
+    flex: none;
+    height: 200px;
+  }
+  .rs-stage--lab.rs-stage__screen { height: var(--slide-stage-h); }
+}
+
+@media (max-width: 991.98px) {
+  /* the route wrapper adds 40px of top padding at this width */
+  .rs-page { margin-top: calc(-1 * var(--header) - 40px); }
+}
+
+/* From 992px the site's fixed social bar sits at x 30-50px; until the
+   centring margins clear it, keep the content off it. */
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .rs-page { --gutter-l: max(var(--gutter), 72px); }
+}
+
+@media (max-width: 899.98px), (max-height: 499.98px) {
+  .rs-hero {
+    height: 100vh;
+    height: 100svh;
+    min-height: 600px;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .rs-hero__content {
+    left: var(--gutter);
+    right: var(--gutter);
+    top: auto;
+    bottom: 56px;
+    width: auto;
+    transform: none;
+    opacity: 1;
+  }
+  /* stepped (not blended) fade so the text reads over the landscape */
+  .rs-hero__content::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -56px calc(-1 * var(--gutter)) -56px;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 10, 7, 0) 0 12px,
+      rgba(5, 10, 7, 0.5) 12px 24px,
+      rgba(5, 10, 7, 0.8) 24px 36px,
+      var(--bg) 36px
+    );
+  }
+  .rs-hero__title { --title-cell: 5; }
+  .rs-hero__sub { font-size: 16px; line-height: 24px; }
+  .rs-hero__lead { margin-bottom: 20px; }
+  .rs-hero__sticker { top: -48px; right: 0; }
+  .rs-hero__hud,
+  .rs-hero__scroll,
+  .rs-hero__spark--a { display: none; }
+}
+
+@media (max-width: 768px) {
+
+  .rs-hud__tl { top: 8px; left: 10px; }
+  .rs-hud__tr { top: 8px; right: 10px; }
+  .rs-hud__bl { left: 10px; }
+  .rs-ctl__aside { display: none; }
+  .rs-stage--lab .rs-hud__br { display: none; }
+}
+
+@media (max-width: 640px) {
+  .rs-page { --gutter: 16px; }
+  .rs-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .rs-head__index { font-size: 48px; }
+  .rs-head__side { grid-column: 1; }
+  .rs-head {
+    --title-cell: 3;
+    --title-min: 3;
+  }
+  .rs-hero__title { --title-cell: 4; }
+}
+
+@media (max-width: 560px) {
+  .rs-page { --slide-stage-h: clamp(260px, calc(100svh - 190px), 340px); }
+  .rs-panel__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rs-hud__sub { display: none; }
+  /* stats step down under the screen's name instead of running into it */
+  .rs-hud__tr { top: 32px; }
+  .rs-hud__stat,
+  .rs-hud__barrow,
+  .rs-steps,
+  .rs-plan__f { gap: 0; }
+  .rs-legend { gap: 0 12px; }
+  .rs-hud__barrow {
+    grid-template-columns: 52px 40px 34px;
+    gap: 6px;
+  }
+  .rs-hud__stat { gap: 6px; }
+  .rs-hud__value,
+
+  .rs-console__step { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "label label" "pips detail"; }
+  .rs-console__gen { display: none; }
+
+}
+
+/* short landscape windows (phones on their side) scroll freely */
+@media (max-height: 499.98px) and (min-width: 560px) {
+  .rs-page { --slide-stage-h: clamp(240px, calc(100svh - 150px), 440px); }
+}
+
+/* Less motion: the decorative motion stops and the particles hold still,
+   but the slides keep moving one per gesture, since each move follows a
+   gesture the visitor started themselves. */
+@media (prefers-reduced-motion: reduce) {
+  .rs-caret,
+  .rs-blink,
+  .rs-panel__status::before,
+  .rs-console__pips i.is-now,
+  .rs-sparkle,
+  .rs-hero__scroll i,
+  .rs-flow__run path,
+  .rs-flow__target,
+  .rs-shelf__sheet { animation: none; }
+  .rs-flow,
+  .rs-shelf__item,
+  .rs-shelf__item .rs-iso { transition: none; }
+  .rs-sticker { opacity: 1; }
+  .rs-sticker.is-in,
+  .rs-stage__screen.is-on .rs-stage__tube { animation: none; }
+  .rs-stage__screen.is-off .rs-stage__tube { clip-path: none; }
+  .rs-stage__screen.is-off::after { display: none; }
+  .rs-hero__content { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 900px) {
+  .rs-hero__content { transform: translateY(-50%); }
+}

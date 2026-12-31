@@ -2,6 +2,230 @@
     margin-bottom: calc(3rem + 5.128vw)
 }
 
+/* ── About page (paper kit, see components/paper) ────────────────────────
+   Only the portrait and the game are framed windows; everything else is
+   plain text on the page. Its entrances are short. */
+.about-page {
+    --pp-reveal-time: 0.2s;
+    --pp-rule-time: 0.24s;
+    --pp-rule-delay: 0s;
+    --pp-dither-time: 0.4s;
+    --pp-dither-delay: 0.1s;
+}
+
+.about-page .About-header { padding-bottom: 3rem; }
+
+/* portrait and ID stay beside the article while it scrolls */
+.about-side {
+    position: sticky;
+    top: 88px;
+    display: grid;
+    gap: 24px;
+    max-width: 400px;
+}
+
+.about-portrait { margin: 0; }
+
+/* who and where: text under the portrait */
+.about-id { font: var(--t-body); color: var(--pp-subink); }
+
+.about-id p { margin: 0; }
+
+.about-id__name {
+    font: 16px/24px "PixelHead2", monospace;
+    color: var(--pp-ink);
+}
+
+.about-id__mail,
+.about-id__mail:hover {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--pp-accent);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    /* a dotted pixel underline */
+    background: repeating-linear-gradient(90deg, var(--pp-accent) 0 2px, transparent 2px 4px) 0 100% / 100% 2px no-repeat;
+}
+
+.about-id__mail:hover { background-image: linear-gradient(var(--pp-accent), var(--pp-accent)); }
+
+.about-page .pp-sec:first-child { margin-top: 4px; }
+
+.about-text p { margin: 0; }
+
+/* a small green label above a block of text */
+.about-label {
+    font: var(--t-label);
+    text-transform: uppercase;
+    color: var(--pp-accent);
+}
+
+.about-lead {
+    font: 16px/24px "PixelHead2", monospace;
+    color: var(--pp-ink);
+}
+
+.about-text .about-bio {
+    margin-top: 16px;
+    font: var(--t-body);
+    color: var(--pp-ink);
+}
+
+.about-text .about-note {
+    margin-bottom: 24px;
+    font: var(--t-body);
+    color: var(--pp-ink);
+}
+
+.about-note strong { color: var(--pp-accent); }
+
+.about-chart { margin-top: 4px; }
+
+/* ── the reviews chart (ReviewBars): journal names, the bars on an ink
+   axis with dotted value lines, the values under them ── */
+.rb {
+  --rb-ink: #1f2018;
+  --rb-sub: #585952;
+  --rb-bar: #4a8f3a;
+  --rb-best: #235d19;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  padding: 16px 38px 52px 8px;
+  box-sizing: border-box;
+  font: 16px/16px "PixelNormal", monospace;
+  letter-spacing: 0;
+  color: var(--rb-ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rb--narrow { padding: 16px 20px 48px 4px; }
+
+.rb__names,
+.rb__plot {
+  display: grid;
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+}
+
+.rb__name {
+  align-self: center;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rb__plot {
+  position: relative;
+  border-left: 2px solid var(--rb-ink);
+}
+
+.rb__grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: repeating-linear-gradient(180deg, rgba(31, 32, 24, 0.16) 0 2px, transparent 2px 6px);
+}
+
+.rb__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.rb__row.is-hover { background: rgba(74, 143, 58, 0.12); }
+
+.rb__bar {
+  flex: none;
+  width: 0;
+  height: 62%;
+  background: var(--rb-bar);
+}
+
+.rb.is-grown .rb__bar {
+  width: var(--w);
+  transition: width 0.32s cubic-bezier(0.33, 1, 0.68, 1) var(--d, 0ms);
+}
+
+.rb__bar.is-best,
+.rb__row.is-hover .rb__bar { background: var(--rb-best); }
+
+.rb__value {
+  margin-left: 5px;
+  visibility: hidden;
+}
+
+.rb.is-grown .rb__value { visibility: visible; }
+
+.rb__ticks {
+  position: absolute;
+  left: -2px;
+  right: 0;
+  top: 100%;
+  margin-top: 8px;
+  height: 16px;
+}
+
+.rb__tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--rb-sub);
+}
+
+.rb__tick:first-child { transform: translateX(calc(-50% + 1px)); }
+
+/* the tip: a notched pixel frame (lib/pixelFrames.js) */
+.rb__tip {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  min-width: 200px;
+  max-width: 360px;
+  padding: 6px 10px;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  font: 16px/24px "PixelNormal", monospace;
+  pointer-events: none;
+}
+
+.rb__tip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rb__tip-key {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--rb-bar);
+}
+
+.rb__tip-row b {
+  margin-left: auto;
+  padding-left: 16px;
+  font: 16px/24px "PixelHead2", monospace;
+  font-weight: normal;
+}
+
+.rb.is-still .rb__bar { transition: none; }
+
+/* Below Bootstrap's lg breakpoint the two columns stack, so the portrait's
+   sticky positioning would pin it over the article instead of beside it. */
+@media (max-width: 991.98px) {
+    .about-side {
+        position: static;
+        margin: 0 auto;
+    }
+    .About-header .sticky-top {
+        position: static !important;
+    }
+}
+
 .table td,
 .table th {
     color: var(--text-color);

@@ -1,0 +1,193 @@
+/* ── pixel dialog window (RetroWindow) ───────────────────────────────── */
+.retro-window {
+  display: flex;
+  flex-direction: column;
+  padding: 2px; /* content stays a unit off the line, clear of the notches */
+  color: #1f2018;
+  font: var(--t-body);
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  background: none;
+}
+
+.retro-window__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  padding: 4px 6px 4px 10px;
+  box-sizing: border-box;
+  background: #f4f3ec;
+  border-bottom: 2px solid #1f2018;
+  font: var(--t-label);
+  text-transform: uppercase;
+  color: #1f2018;
+}
+
+.retro-window__title { min-width: 0; }
+
+.retro-window__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* the close button: a small notched red key with a drawn X */
+.retro-window__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: #1f2018;
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  background: none;
+  transition: translate 0.12s steps(2, end);
+}
+
+.retro-window__close:hover {
+  translate: -2px -2px;
+  border-image: var(--pf-smh2) var(--geo-sm2);
+}
+
+.retro-window__close:active {
+  translate: 2px 2px;
+  border-image: var(--pf-sm0) var(--geo-sm0);
+}
+
+/* ── pixel button (RetroButton): notched frame, ink when active ──────── */
+.retro-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font: var(--t-ui);
+  text-transform: uppercase;
+  color: #1f2018;
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  border-radius: 0;
+  background: none;
+  transition: translate 0.12s steps(2, end);
+}
+
+.retro-btn:hover {
+  translate: -2px -2px;
+  border-image: var(--pf-lgh3) var(--geo-lg3);
+}
+
+.retro-btn:active {
+  translate: 2px 2px;
+  border-image: var(--pf-lg1) var(--geo-lg1);
+}
+
+.retro-btn.is-on { color: #ffffff; }
+
+.retro-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── the About game's boxes (pages/about/Game.js) ────────────────────── */
+/* the play area: a flat 1-step frame, so the canvas can sit flush */
+.gm-screen {
+  border: 2px solid transparent;
+  border-image: var(--pf-sm0) var(--geo-sm0);
+  background: #ffffff;
+  background-clip: padding-box;
+}
+
+.gm-box {
+  padding: 8px 12px 12px;
+  font: var(--t-body);
+  color: #1f2018;
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  background: none;
+}
+
+/* plain text lines in the game window: the controls and the score */
+.gm-keys {
+  margin: -8px 0 16px;
+  font: var(--t-body);
+  color: #585952;
+}
+
+.gm-stats {
+  font: var(--t-body);
+  color: #1f2018;
+}
+
+.gm-keys strong,
+.gm-stats strong {
+  font-family: "PixelHead2", monospace;
+  font-weight: 400;
+  color: #1f2018;
+}
+
+@media (max-width: 560px) {
+  .gm-keys { display: none; } /* the keys don't apply on a phone */
+}
+
+.gm-box strong {
+  font-family: "PixelHead2", monospace;
+  font-weight: 400;
+}
+
+/* over the play area: tighter, the label face for headings */
+.gm-hud {
+  padding: 4px 8px 8px;
+  line-height: 24px;
+}
+
+.gm-hud > strong:first-child {
+  font: 16px/24px "PixelHead2", monospace;
+  color: #235d19;
+}
+
+.gm-legend > div:last-child { font: var(--t-label); text-transform: uppercase; }
+
+.gm-note {
+  margin: 4px 0 0;
+  font: var(--t-body);
+  color: #585952;
+}
+
+.retro-window .px-ico { vertical-align: 1px; }
+
+/* pixel sliders */
+.retro-window input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  margin: 4px 0;
+  background: repeating-linear-gradient(90deg, #1f2018 0 2px, transparent 2px 6px) 0 50% / 100% 2px no-repeat;
+  outline: none;
+}
+
+.retro-window input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 20px;
+  background: #4a8f3a;
+  border: 2px solid #1f2018;
+  box-shadow: 2px 2px 0 #1f2018;
+}
+
+.retro-window input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 20px;
+  background: #4a8f3a;
+  border: 2px solid #1f2018;
+  border-radius: 0;
+  box-shadow: 2px 2px 0 #1f2018;
+}

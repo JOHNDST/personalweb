@@ -229,15 +229,15 @@ const dataportfolio = [
 const researchdata = [
     {
         title: "Balancing traffic efficiency and ecosystem services in road network planning: A spatial multi-objective optimization approach",
-        date: "Journal of Environmental Management, 2025",
+        date: "Journal of Environmental Management, 2025, 395, 127805",
         authors: "Yuxiang Dong, Yuxin Ding, Hongyu Chen, Chensong Lin, Longfeng Wu",
         abstract: "This study introduces an integrated model combining InVEST and NetworkX to optimize road network design before construction. Applied to Mengyang, Xishuangbanna, the model identifies Pareto-optimal road schemes and reveals a trade-off between global efficiency (GE) and habitat quality (HQ).",
         img: "https://ars.els-cdn.com/content/image/1-s2.0-S0301479725X00207-cov200h.gif", // Replace with the path to your image
         link: "https://www.sciencedirect.com/science/article/pii/S0301479725037818"
       },
     {
-        title: "Spatially Explicit Optimization of Urban Green Infrastructure for Multiple Ecosystem Services Using Deep Learning Surrogates",
-        date: "Environmental Modelling & Software, 2025",
+        title: "Spatially explicit optimization of urban green infrastructure for multiple ecosystem services using deep learning surrogates",
+        date: "Environmental Modelling & Software, 2026, 196, 106758",
         authors: "Yuxiang Dong, Anirudh Subramanyam, Hong Wu",
         abstract: "This work presents a deep learning (DL)-based optimization framework that replaces InVEST modules with UNet and Attention UNet surrogates. UNet demonstrated high accuracy (R2 > 0.9 on test data) and reduced optimization time by 95.5 % compared to direct InVEST runs while producing near-identical Pareto-optimal solutions.",
         img: "https://ars.els-cdn.com/content/image/X13648152.jpg", // Replace with the path to your image
@@ -245,7 +245,7 @@ const researchdata = [
       },
     {
         title: "Spatially explicit multi-objective optimization tool for green infrastructure planning based on InVEST and NSGA-II towards multifunctionality",
-        date: "Land Use Policy, 2024, 107465",
+        date: "Land Use Policy, 2025, 150, 107465",
         authors: "Yuxiang Dong, Song Liu, Xinsheng Pei, Ying Wang",
         abstract: "This study integrates the InVEST model with NSGA-II to develop a spatially explicit multi-objective optimization framework for multifunctional GI planning in Wuhu City, demonstrating significant improvements in habitat quality, crop production, and runoff reduction while revealing key synergies, trade-offs, and spatial patterns to guide sustainable urban development.",
         img: "https://ars.els-cdn.com/content/image/1-s2.0-S0264837724X00125-cov200h.gif", // Replace with the path to your image
@@ -253,19 +253,19 @@ const researchdata = [
       },
     {
         title: "Optimized green infrastructure planning at the city scale based on an interpretable machine learning model and multi-objective optimization algorithm: A case study of central Beijing, China",
-        date: "Landscape and Urban Planning, 2024, 105191",
-        authors: "Hongyu Chen, Yuxiang Dong, Hao Li, Shuangzhi Tian, Longfeng Wu, jinlong Li, Chensong Lin",
+        date: "Landscape and Urban Planning, 2024, 252, 105191",
+        authors: "Hongyu Chen, Yuxiang Dong, Hao Li, Shuangzhi Tian, Longfeng Wu, Jinlong Li, Chensong Lin",
         abstract: "This study integrates an interpretable SVM-SHAP model with NSGA-II to optimize green infrastructure planning for urban flood mitigation in Beijing, revealing the complementary roles of GI and grey infrastructure, identifying high-risk urban–rural transition zones, and demonstrating that dispersed small-scale GI implementation offers the best investment efficiency.",
         img: "https://ars.els-cdn.com/content/image/X01692046.jpg", // Replace with the path to your image
         link: "https://www.sciencedirect.com/science/article/pii/S0169204624001907"
       },
     {
       title: "Identifying critical landscape patterns for simultaneous provision of multiple ecosystem services – A case study in the central district of Wuhu City, China",
-      date: "Ecological Indicators, 2024, 11380",
+      date: "Ecological Indicators, 2024, 158, 111380",
       authors: "Yuxiang Dong, Song Liu, Xinsheng Pei, Ying Wang",
       abstract: "Our research develops a method to assess the impact of landscape patterns on the provision of multiple ecosystem services (ESs), highlighting the importance of understanding ES trade-offs for land management. By applying production possibility frontier and Pareto ranks to Wuhu City's central district, we identify key landscape metrics that promote diverse ESs and offer land-use planning recommendations to optimize ecological resilience and sustainability.",
       img: "https://ars.els-cdn.com/content/image/1-s2.0-S1470160X23X00120-cov200h.gif", // Replace with the path to your image
-      link: "https://www.sciencedirect.com/science/article/pii/S1470160X23015224#f0020"
+      link: "https://www.sciencedirect.com/science/article/pii/S1470160X23015224"
     },
     {
       title: "The Multi-Objective Optimization of Low-Impact Development Facilities in Shallow Mountainous Areas Using Genetic Algorithms",
@@ -281,7 +281,7 @@ const researchdata = [
         authors: "Ming Shao, Yuxiang Dong, Chensong Lin",
         abstract: "",
         img: "http://j.bjfu.edu.cn/fileBJLYDXXB/journal/article/bjlydxxb/2025/10/74d5dcf8-488c-4ddd-a8ef-835ec4dcfb02.jpg", // Replace with the path to your image
-        link: "https://www.scopus.com/pages/publications/85097144113"
+        link: "https://doi.org/10.12171/j.1000-1522.20200217"
     },
         {
         title: "Research on optimization method for low impact development (LID) controls distribution of greenspace in shallow mountain based on D8 and NSGA-Ⅱ algorithm",
@@ -289,12 +289,12 @@ const researchdata = [
         authors: "Hongyu Chen, Yuxiang Dong, Chensong Lin",
         abstract: "Based on the characteristics of greenspace planning and design and runoff in shallow mountain area, the study formed a platform for optimal distribution of LID controls by D8 and NSGA-Ⅱ coupled algorithm, which realized spatial quantitative optimization of the type and scale of LID controls based on collaborative optimization of runoff control and cost. In addition, Westmount Country Park  in  Shijiazhuang  City  was  taken  as  the  experimental  object  to  verify  the  feasibility  of  the  method.",
         img: "http://j.bjfu.edu.cn/fileBJLYDXXB/journal/article/bjlydxxb/2025/10/74d5dcf8-488c-4ddd-a8ef-835ec4dcfb02.jpg", // Replace with the path to your image
-        link: "https://www.scopus.com/pages/publications/85140056596"
+        link: "https://doi.org/10.12171/j.1000-1522.20210313"
     },
     {
         title: "Optimal Calculation Method of Size of LID Facilities for Rainwater Harvesting Green Space Based on NSGA-II Algorithm and Application: A Case Study of Nanyang Academician Town",
         date: "Landscape Architecture, 2020, 27(12), 92-97",
-        authors: "Hongyu Chen, Yuxiang Dong, Chensong Lin, Xiong Li",
+        authors: "Chensong Lin, Yuxiang Dong, Hongyu Chen, Xiong Li",
         abstract: "This study introduces a multi-objective optimization approach for designing rainwater harvesting green spaces using Grasshopper, incorporating stormwater control effectiveness and construction cost as objectives and employing the NSGA-II algorithm to optimize the scale of LID facilities. Applied to a project in Nanyang Academician Town and contrasted with traditional methods, the research reveals that increasing permeable pavements and bio-retention cells enhances the cost-effectiveness of LID facilities, offering new insights for future sustainable urban design.",
         img: "http://www.lalavision.com/style/images/custom/%E5%BA%95%E9%83%A8logo.png", // Replace with the path to your image
         link: "http://www.lalavision.com/en/article/pdf/preview/10.14085/j.fjyl.2020.12.0092.06.pdf"

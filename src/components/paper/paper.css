@@ -1,0 +1,444 @@
+/* ── paper kit: the light twin of the Research page ────────────────────
+   White paper, ink, forest green, pixel type on the 16/32/48px grid,
+   notched pixel frames (styles/pixel-ui.css, lib/pixelFrames.js) and
+   stepped motion. Put `.pp` on a page root. */
+.pp {
+  --pp-paper: #ffffff;
+  --pp-panel: #f4f3ec;
+  --pp-ink: #1f2018;
+  --pp-subink: #585952;
+  --pp-faint: #8b8c80;
+  --pp-line: rgba(31, 32, 24, 0.14);
+  --pp-accent: #235d19;
+  --pp-accent-2: #4a8f3a;
+  --pp-hi: rgba(74, 143, 58, 0.2);
+
+  /* no background of its own: the paper is the body's, and the fixed
+     ASCII field (.pp-field) shows between the two */
+  position: relative;
+  color: var(--pp-ink);
+  font: var(--t-body);
+  font-synthesis: none;
+}
+
+/* the page-wide ASCII field (PaperField): fixed behind everything */
+.pp-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pp-field canvas { display: block; }
+
+.pp ::selection {
+  background: rgba(74, 143, 58, 0.28);
+  color: var(--pp-ink);
+}
+
+/* visually hidden, still read out */
+.pp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* decoding text (lib/motion DecodeText): the real text keeps the layout */
+.pp .rs-decode { position: relative; display: inline-block; }
+.pp .rs-decode__text.is-hidden { visibility: hidden; }
+.pp .rs-decode__live {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* block-letter titles (AsciiTitle) */
+.pp .rs-atitle {
+  display: block;
+  width: 100%;
+  line-height: 0;
+}
+
+.pp .rs-atitle canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* ── header band ─────────────────────────────────────────────────────── */
+.pp-head {
+  position: relative;
+}
+
+.pp-head__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 56px 24px 0;
+  box-sizing: border-box;
+}
+
+/* where the header ends: a scale rule across the column (styles/pixel-ui.css) */
+.pp-head__rule { margin-top: 40px; }
+
+/* label with a pixel bullet (the kicker above a title) */
+.pp-kicker {
+  display: inline-flex;
+  align-items: flex-start;
+  margin: 0 0 16px;
+  font: var(--t-label);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--pp-accent);
+}
+
+.pp-kicker::before {
+  content: "";
+  display: block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 8px 8px 0 0;
+  background: currentColor;
+  clip-path: polygon(2px 0, 6px 0, 6px 2px, 8px 2px, 8px 6px, 6px 6px, 6px 8px, 2px 8px, 2px 6px, 0 6px, 0 2px, 2px 2px);
+}
+
+.pp-head__title {
+  --title-cell: 6;
+  --title-min: 3;
+  margin: 0;
+}
+
+.pp-head__meta {
+  display: inline-block;
+  margin: 16px 0 0;
+  font: var(--t-label);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--pp-subink);
+}
+
+.pp-head__extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+/* ── reveal on scroll ────────────────────────────────────────────────── */
+.pp-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.pp-reveal.is-in {
+  opacity: 1;
+  transform: none;
+  animation: pp-in var(--pp-reveal-time, 0.5s) cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) backwards;
+}
+
+@keyframes pp-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── section heading ─────────────────────────────────────────────────── */
+.pp-sec {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 56px 0 24px;
+}
+
+/* the index number in a small solid ink tag */
+.pp-sec__index {
+  flex: none;
+  padding: 2px 6px;
+  font: var(--t-ui);
+  color: var(--pp-paper);
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+}
+
+.pp-sec__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font: var(--t-section);
+  color: var(--pp-ink);
+}
+
+/* a scale rule (styles/pixel-ui.css) that draws itself in */
+.pp-sec__rule {
+  flex: 1;
+  min-width: 24px;
+  clip-path: inset(0 100% 0 0);
+}
+
+.pp-sec.is-in .pp-sec__rule {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path var(--pp-rule-time, 0.6s) cubic-bezier(0.22, 1, 0.36, 1) var(--pp-rule-delay, 0.2s);
+}
+
+.pp-sec__note {
+  flex: none;
+  font: var(--t-label);
+  text-transform: uppercase;
+  color: var(--pp-subink);
+}
+
+/* ── panels (windows) and cards ──────────────────────────────────────── */
+.pp-panel {
+  position: relative;
+  padding: 2px; /* content stays a unit off the line, clear of the notches */
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  background: none;
+}
+
+/* lifts a unit on hover, its shadow growing and turning green */
+.pp-lift {
+  transition: translate 0.14s steps(2, end);
+}
+
+.pp-lift:hover,
+.pp-lift:focus-within {
+  translate: -2px -2px;
+  border-image: var(--pf-lgh3) var(--geo-lg3);
+}
+
+/* window title bar */
+.pp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  padding: 4px 8px 4px 10px;
+  background: var(--pp-panel);
+  border-bottom: 2px solid var(--pp-ink);
+  font: var(--t-label);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--pp-ink);
+  box-sizing: border-box;
+}
+
+.pp-bar__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pp-bar__right {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+}
+
+/* window controls: three notched squares, the first filled */
+.pp-bar__dots {
+  display: flex;
+  gap: 4px;
+}
+
+.pp-bar__dots i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: var(--pp-ink);
+  clip-path: polygon(2px 0, 8px 0, 8px 2px, 10px 2px, 10px 8px, 8px 8px, 8px 10px, 2px 10px, 2px 8px, 0 8px, 0 2px, 2px 2px);
+  opacity: 0.25;
+}
+
+.pp-bar__dots i:first-child {
+  background: var(--pp-accent-2);
+  opacity: 1;
+}
+
+/* ── stat tiles ──────────────────────────────────────────────────────── */
+.pp-stat {
+  min-width: 128px;
+  padding: 8px 16px 8px 14px;
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  background: none;
+}
+
+.pp-stat__value {
+  display: block;
+  font: 32px/32px "PixelHead", monospace;
+  color: var(--pp-accent);
+}
+
+.pp-stat__label {
+  display: block;
+  margin-top: 8px;
+  font: var(--t-label);
+  text-transform: uppercase;
+  color: var(--pp-subink);
+}
+
+/* ── buttons and chips (notched frames, see pixel-ui.css) ────────────── */
+.pp-btn,
+.pp-btn:hover,
+.pp-chip,
+.pp-chip:hover {
+  text-decoration: none;
+}
+
+.pp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font: var(--t-ui);
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--pp-accent);
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: translate 0.12s steps(2, end);
+}
+
+.pp-btn:hover {
+  color: var(--pp-accent);
+  translate: -2px -2px;
+  border-image: var(--pf-lgh3) var(--geo-lg3);
+}
+
+.pp-btn:active {
+  translate: 2px 2px;
+  border-image: var(--pf-lg1) var(--geo-lg1);
+}
+
+.pp-btn--solid,
+.pp-btn--solid:hover { color: var(--pp-paper); }
+
+.pp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px;
+  font: var(--t-ui);
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--pp-ink);
+  border: 2px solid transparent;
+  border-image: var(--pf-sm1) var(--geo-sm1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: translate 0.12s steps(2, end);
+}
+
+.pp-chip:hover {
+  color: var(--pp-ink);
+  translate: -2px -2px;
+  border-image: var(--pf-smh2) var(--geo-sm2);
+}
+
+.pp-chip:active {
+  translate: 2px 2px;
+  border-image: var(--pf-sm0) var(--geo-sm0);
+}
+
+.pp-chip.is-on,
+.pp-chip.is-on:hover { color: var(--pp-paper); }
+
+.pp-btn:focus-visible,
+.pp-chip:focus-visible,
+.pp a:focus-visible,
+.pp button:focus-visible {
+  outline: 2px dashed var(--pp-accent-2);
+  outline-offset: 4px;
+}
+
+/* the owner's name in author lists */
+.pp-me {
+  color: var(--pp-accent);
+  box-shadow: inset 0 -4px 0 var(--pp-hi);
+}
+
+/* ── dithered images ─────────────────────────────────────────────────── */
+.pp-dither {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--ar);
+  background: var(--pp-panel);
+}
+
+.pp-dither__color,
+.pp-dither__bits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pp-dither__color { object-fit: cover; }
+
+/* no colour flash before the dither is ready */
+.pp-dither.is-loading .pp-dither__color { visibility: hidden; }
+.pp-dither.is-plain .pp-dither__bits { display: none; }
+
+.pp-dither__bits {
+  image-rendering: pixelated;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.36s steps(6, end);
+}
+
+/* hover: the dither wipes up off the colour image */
+.pp-dither-host:hover .pp-dither--hover .pp-dither__bits,
+.pp-dither-host:focus-within .pp-dither--hover .pp-dither__bits {
+  clip-path: inset(0 0 100% 0);
+}
+
+/* reveal: once, a beat after it is seen */
+.pp-dither--reveal.is-revealed .pp-dither__bits {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path var(--pp-dither-time, 0.7s) steps(10, end) var(--pp-dither-delay, 0.35s);
+}
+
+/* ── less motion ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .pp-reveal,
+  .pp-reveal.is-in {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .pp-sec__rule { clip-path: none; }
+  .pp-lift,
+  .pp-btn,
+  .pp-chip,
+  .pp-dither__bits,
+  .pp-sec.is-in .pp-sec__rule { transition: none; }
+}
+
+@media (max-width: 640px) {
+  .pp-head__inner { padding: 40px 16px 0; }
+  .pp-head__rule { margin-top: 32px; }
+  .pp-sec { margin: 48px 0 16px; gap: 8px; }
+  .pp-sec__note { display: none; }
+}

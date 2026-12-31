@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import "./style.css";
-import { VscGrabber, VscClose } from "react-icons/vsc";
+import { PxIcon } from "../components/PxIcon";
 import { Link } from "react-router-dom";
 import { logotext ,socialprofils } from "../content_option";
 import Themetoggle from "../components/themetoggle";
@@ -22,8 +22,8 @@ const Headermain = () => {
           </Link>
           <div className="d-flex align-items-center">
           <Themetoggle />
-          <button className="menu__button  nav_ac" onClick={handleToggle}>
-            {!isActive ? <VscClose /> : <VscGrabber />}
+          <button className="menu__button  nav_ac" onClick={handleToggle} aria-label={!isActive ? "Close menu" : "Open menu"}>
+            <PxIcon name={!isActive ? "close" : "menu"} scale={3} />
           </button>
           
           </div>
@@ -58,10 +58,10 @@ const Headermain = () => {
             </div>
           </div>
           <div className="menu_footer d-flex flex-column flex-md-row justify-content-between align-items-md-center position-absolute w-100 p-3">
-            <div className="d-flex">
-            <a href={socialprofils.google}>Google_Scholar</a>
-            <a href={socialprofils.github}>Github</a>
-            <a href={socialprofils.twitter}>Twitter</a>
+            <div className="d-flex menu_links">
+            <a className="px-chip" href={socialprofils.google}>Google_Scholar</a>
+            <a className="px-chip" href={socialprofils.github}>Github</a>
+            <a className="px-chip" href={socialprofils.twitter}>Twitter</a>
             </div>
             <p className="copyright m-0">copyright_{logotext}</p>
           </div>

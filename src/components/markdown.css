@@ -1,39 +1,115 @@
-.markdown-body { max-width: 860px; margin: 0 auto; padding: 2rem; line-height: 1.7; }
-.markdown-body img { max-width: 100%; height: auto; }
-.markdown-body h1, .markdown-body h2 { border-bottom: 1px solid #e5e7eb; padding-bottom: .3rem; }
+/* ── project pages (MarkdownPage): pixel type on the 16/32/48px grid ── */
+.markdown-body {
+  max-width: 864px;
+  margin: 0 auto;
+  padding: 24px;
+  font: var(--t-body);
+  color: #1f2018;
+  /* left-aligned: justified spacing puts glyphs at fractional positions,
+     which smears pixel fonts */
+  text-align: left;
+}
 
+.markdown-body img { max-width: 100%; height: auto; }
+
+.markdown-body h1 {
+  margin: 24px 0 24px;
+  font: 48px/56px "PixelHead", monospace;
+}
+
+.markdown-body h2 {
+  margin: 48px 0 16px;
+  font: 32px/40px "PixelHead", monospace;
+}
+
+/* a scale rule (styles/pixel-ui.css) under section titles */
+.markdown-body h2::after {
+  content: "";
+  display: block;
+  height: 10px;
+  margin-top: 6px;
+  background: var(--px-rule-bg);
+}
+
+.markdown-body h3 {
+  margin: 32px 0 8px;
+  font: 32px/40px "PixelHead2", monospace;
+}
+
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  margin: 24px 0 8px;
+  font: 16px/24px "PixelHead2", monospace;
+}
+
+.markdown-body p { margin: 0 0 16px; }
+
+.markdown-body strong { font-family: "PixelHead2", monospace; font-weight: 400; }
+
+.markdown-body a {
+  color: #235d19;
+  text-decoration: none;
+  border-bottom: 2px dashed #4a8f3a;
+}
+
+.markdown-body a:hover { background: #235d19; color: #ffffff; }
+
+.markdown-body ul,
+.markdown-body ol { padding-left: 24px; }
 
 .markdown-body figure {
-    display: block;
-    margin: 1.5rem auto;     /* center horizontally */
-    text-align: center;
-    /* max-width: 800px;        /* ⬅️ limit the figure’s width */
-  }
-  
-  .markdown-body figure img {
-    /* width: 100%;              scales image to container */
-    height: auto;
-    display: block;
-    margin: 0 auto;
-  }
-  
-  .markdown-body figure figcaption {
-    margin-top: 0.5rem;
-    font-size: 0.9rem;
-    color: #888;
-    font-style: italic;
-  }
+  display: block;
+  margin: 24px auto;
+  text-align: center;
+}
 
-  .markdown-body {
-    max-width: 860px;     /* keep nice readable width */
-    margin: 0 auto;       /* center the whole block */
-    padding: 1.5rem;
-    line-height: 1.7;
-    text-align: justify;  /* ⬅️ force body text to justify */
-    text-justify: inter-word; /* better word spacing */
-  }
-  
-  .markdown-body p {
-    margin-bottom: 1rem;  /* nice spacing between paragraphs */
-  }
-  
+.markdown-body figure img {
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.markdown-body figure figcaption {
+  margin-top: 8px;
+  font: var(--t-label);
+  text-transform: uppercase;
+  color: #585952;
+}
+
+.markdown-body table { border-collapse: collapse; }
+
+.markdown-body th,
+.markdown-body td {
+  padding: 4px 8px;
+  border: 2px solid #1f2018;
+}
+
+/* back to the portfolio: a notched pixel button */
+.md-back,
+.md-back:hover { text-decoration: none; }
+
+.md-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font: var(--t-ui);
+  color: #235d19;
+  border: 2px solid transparent;
+  border-image: var(--pf-lg2) var(--geo-lg2);
+  background: none;
+  transition: translate 0.12s steps(2, end);
+}
+
+.md-back:hover {
+  color: #235d19;
+  background: none;
+  translate: -2px -2px;
+  border-image: var(--pf-lgh3) var(--geo-lg3);
+}
+
+@media (max-width: 768px) {
+  .markdown-body { padding: 16px; }
+  .markdown-body h1 { font: 32px/40px "PixelHead", monospace; }
+}
