@@ -2,16 +2,6 @@
 
 Live site: https://johndst.github.io/personalweb/ (GitHub Pages, `gh-pages` branch). Source: `master`. This repo is public, so never commit secrets, drafts, or anything the owner has not cleared for publication.
 
-## STATUS: WAITING FOR SOURCE. DO NOT DEPLOY.
-
-The live site was deployed on 2026-10-19 (`gh-pages` commit `1831f8b`) from source that was never pushed. `master` stops at 2026-04-29 (`367ebc3`) and is an older design. Building and deploying from it would erase the live redesign. Until the owner delivers the newer source:
-
-- Do not run `yarn deploy` or push to `gh-pages`.
-- Do not edit site content or components on the old source. Collect update requests in the conversation and apply them after the source arrives.
-- Never merge `gh-pages` into a source branch. It holds build output only.
-
-Once the source arrives, work through "When the source arrives" below, then delete this section.
-
 ## Your job
 
 The owner sends updates in plain words (a paper, a news item, a talk, a review count, a project, images). You turn them into correctly formatted content, check the result, show a preview, and deploy after approval. Read `docs/CONTENT_FORMATS.md` before editing content: it has the exact format, every place each kind of update must touch, and templates.
@@ -27,6 +17,18 @@ React 18, Create React App (`react-scripts` 5), React Router with base path `/pe
 | `yarn build` | Production build into `build/` |
 | `yarn deploy` | Builds, copies `index.html` to `404.html` (makes deep links work), pushes `build/` to `gh-pages` |
 
+Run the matching script after adding or changing media. The pages still work without it, but load the heavy original.
+
+| Script | Run after |
+|---|---|
+| `node scripts/fetch-covers.js` | Adding a paper or changing its cover |
+| `python3 scripts/compress-content-images.py` | Adding images to a project page (needs Pillow and numpy) |
+| `python3 scripts/compress-project-images.py` | Adding a portfolio card image (needs Pillow) |
+| `node scripts/compress-models.mjs --only <name>` | Adding a 3D model |
+| `node scripts/purge-bootstrap.mjs` | Using a Bootstrap class the site has not used before |
+
+Baseline: `master` at `9ad665c` rebuilds the 2026-10-19 live site exactly (checked 2026-12-31; only bundle hashes in file names differ).
+
 ## Where things live
 
 | Path | Content |
@@ -34,7 +36,7 @@ React 18, Create React App (`react-scripts` 5), React Router with base path `/pe
 | `public/news.md` | All news entries |
 | `src/content_option.js` | Papers (`researchdata`), projects (`dataportfolio`), home intro, research interests, social links |
 | `src/pages/about/index.js` | Bio text and peer review counts (`reviewData`) |
-| `src/pages/research/index.js` | Research themes and demos |
+| `src/pages/research/index.js` | Research themes, demos and the papers listed under each theme |
 | `public/content/<slug>.md` | Project pages, with images and 3D models in a sibling folder |
 
 ## Update workflow
@@ -57,12 +59,3 @@ To undo a bad deploy, revert the source commit and deploy again. Do not force-pu
 - Match the existing voice: short, first person, plain. No em dashes in new text.
 - Personal details (bio, degree status, email, photo) change only on explicit request.
 - Do not change design, dependencies, lockfiles or existing URLs as a side effect of a content update.
-
-## When the source arrives
-
-1. Fetch the branch the owner names, and check the changed files for secrets before going further.
-2. Install, build, and compare with live: `news.md`, `content/`, `covers/`, page text and screenshots. Expect no difference except hashes. Report anything that differs.
-3. Resolve every item marked CONFIRM in `docs/CONTENT_FORMATS.md`, and correct the paths and commands in this file.
-4. With the owner's OK, merge to `master`.
-5. Save the install steps as the cloud environment's setup script.
-6. Remove the STATUS section above, then apply any queued updates.

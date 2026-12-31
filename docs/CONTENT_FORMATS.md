@@ -1,6 +1,6 @@
 # Content formats
 
-Learned from the source at `367ebc3` and the live build of 2026-10-19. Items marked **CONFIRM** were inferred from the live build, because their source is not in the repo yet.
+Checked against the source at `9ad665c`, which matches the live site of 2026-10-19.
 
 ## What each update touches
 
@@ -77,8 +77,9 @@ The review badge reads its number from "finished **N** peer review(s)", so keep 
 - `abstract` may be `""`, which hides the abstract button.
 - Array order is display order. New papers normally go first.
 - Baseline on the live site: 9 papers, 4 first author, 8 journals.
-- Covers: the live site serves local 240 x 320 JPEGs at `covers/<id>.jpg`, where `<id>` is the first 12 characters of the SHA-1 of the full `img` URL, with a lookup from URL to file. Without a local copy it falls back to an outside image proxy. **CONFIRM** the script that makes them.
-- Research page: publication lists there find a paper by a fragment of its `link` (for example `envsoft.2025.106758`) and carry hand-written tags such as "1 PAPER". Changing a `link` can drop the paper from its theme, and a new paper must be added by hand. Ask the owner which theme it belongs to. **CONFIRM** in source.
+- Covers: run `node scripts/fetch-covers.js` after adding a paper. It saves a 240 x 320 copy to `public/covers/` and lists it in `src/pages/publications/covers.json`. Commit both. Without a copy the page falls back to an outside image proxy.
+- Research page (`src/pages/research/index.js`): each theme lists its papers with `paper("<fragment of link>", "P-0N")`. Changing a `link` can silently drop the paper from its theme. To add a paper, ask the owner which theme it belongs to, add a `paper(...)` line with the next free code, and update that theme's hand-written count in `tags` (such as "1 PAPER"). Codes in use: P-02 to P-08, D-01, D-02.
+- A new journal can get its own cover style on the Research page in `STYLES`, `src/pages/research/lib/journals.js`. Without one it uses a default.
 
 ## Projects
 
@@ -121,4 +122,7 @@ Paragraphs of text, with figures between them and numbered in order.
 - Image paths start with `./` and are relative to the Markdown file.
 - Use RGB images, not CMYK. Resize large originals before committing, because everything in `public/` is published as is.
 - Give a new image version a new file name if the old one may be cached.
-- Optimised copies: the live site has WebP copies in `content/web/<folder>/` (`<file>.webp`, at most 1700px wide, and `<file>.w1280.webp`), copies of 3D models, and 640px card images. A lookup holds each image's size. **CONFIRM** the script, and run it for every new or changed image.
+- After adding images, run `python3 scripts/compress-content-images.py`. It writes WebP copies to `public/content/web/` and lists them in `src/components/contentImages.json`. The Markdown keeps pointing at the originals. If you replace an image under the same name, use `--force`.
+- After adding a card image, run `python3 scripts/compress-project-images.py`. It writes to `src/images/cards/`.
+- After adding a model, run `node scripts/compress-models.mjs --only <name>`. It writes to `public/content/web/` and lists it in `src/components/contentModels.json`. The `model` field keeps pointing at the original.
+- Commit the copies and the lists with the content.
