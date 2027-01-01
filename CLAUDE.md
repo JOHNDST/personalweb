@@ -14,8 +14,8 @@ React 18, Create React App (`react-scripts` 5), React Router with base path `/pe
 |---|---|
 | `yarn install --frozen-lockfile` | Install. Use yarn, because the deploy script calls it. |
 | `yarn start` | Dev server at `/personalweb` |
-| `yarn build` | Production build into `build/` |
-| `yarn deploy` | Builds, copies `index.html` to `404.html` (makes deep links work), pushes `build/` to `gh-pages` |
+| `yarn build` | Production build into `build/`, with one HTML file per page (`scripts/make-pages.js`) so direct links return 200 |
+| `yarn deploy` | Builds, copies `index.html` to `404.html` (for unknown addresses), pushes `build/` to `gh-pages` with Jekyll off. Keep `--nojekyll`: without it GitHub replaces `/news` with its own rendering of `news.md` |
 
 Run the matching script after the change it covers. Without its script, new media still shows, but loads the heavy original.
 
@@ -49,7 +49,7 @@ Baseline: `master` at `9ad665c` rebuilds the 2026-10-19 live site exactly (check
 4. Preview: show the owner screenshots and a short list of what changed.
 5. Wait for the owner's approval.
 6. Commit and push the source first, then deploy from that same commit. Source and live site must never drift apart again.
-7. Confirm: load the live site and check the change is there (Pages takes a minute or two, and browsers may cache).
+7. Confirm: load the live site and check the change is there (Pages takes a minute or two, and browsers may cache. Direct links to changed pages should return status 200).
 
 To undo a bad deploy, revert the source commit and deploy again. Do not force-push `gh-pages`.
 
