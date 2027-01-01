@@ -1,15 +1,15 @@
 {
   "files": {
-    "main.css": "/personalweb/static/css/main.8063aae8.css",
-    "main.js": "/personalweb/static/js/main.7f7ff7ee.js",
+    "main.css": "/personalweb/static/css/main.2b1d8d2f.css",
+    "main.js": "/personalweb/static/js/main.048d2bf3.js",
     "project-3d.js": "/personalweb/static/js/project-3d.e35f5e41.chunk.js",
     "news-globe.js": "/personalweb/static/js/news-globe.6fa39a19.chunk.js",
     "city-game.js": "/personalweb/static/js/city-game.bb83f4ba.chunk.js",
     "home.js": "/personalweb/static/js/home.908a5c59.chunk.js",
-    "about.js": "/personalweb/static/js/about.30cb0026.chunk.js",
+    "about.js": "/personalweb/static/js/about.1a8af831.chunk.js",
     "news.js": "/personalweb/static/js/news.dea26bdf.chunk.js",
     "portfolio.js": "/personalweb/static/js/portfolio.ff9f102b.chunk.js",
-    "research.js": "/personalweb/static/js/research.ed33958f.chunk.js",
+    "research.js": "/personalweb/static/js/research.976b5d1e.chunk.js",
     "publications.js": "/personalweb/static/js/publications.8ca98f49.chunk.js",
     "project.js": "/personalweb/static/js/project.8e816de9.chunk.js",
     "city-plan.js": "/personalweb/static/js/city-plan.64f6c0b5.chunk.js",
@@ -52,7 +52,7 @@
     "static/media/test3.webp": "/personalweb/static/media/test3.dbecaa29f176e7cf883f.webp",
     "static/media/chongqing.webp": "/personalweb/static/media/chongqing.863f79b3d2b6484934c8.webp",
     "static/media/test4.webp": "/personalweb/static/media/test4.d9ebb0c0a552096f0adf.webp",
-    "static/media/flowchart_outlines_dark.svg": "/personalweb/static/media/flowchart_outlines_dark.cedd526198d226a9e4d2b78a576d5c02.svg",
+    "static/media/flowchart_outlines_dark.svg": "/personalweb/static/media/flowchart_outlines_dark.240db2c9e63952be9b5fe8c4d7eda372.svg",
     "static/media/test1-640.webp": "/personalweb/static/media/test1-640.831a00d022bcb2e7e3cf.webp",
     "static/media/fudao-640.webp": "/personalweb/static/media/fudao-640.f6aaec2cea57e5b100a7.webp",
     "static/media/test3-640.webp": "/personalweb/static/media/test3-640.be24900194985e5ecb31.webp",
@@ -73,7 +73,7 @@
     "static/media/PixelOperatorSC-Bold.woff2": "/personalweb/static/media/PixelOperatorSC-Bold.432f1a22a4a9e1829111.woff2"
   },
   "entrypoints": [
-    "static/css/main.8063aae8.css",
-    "static/js/main.7f7ff7ee.js"
+    "static/css/main.2b1d8d2f.css",
+    "static/js/main.048d2bf3.js"
   ]
 }
