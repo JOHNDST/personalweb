@@ -16,14 +16,14 @@ Nanyang City experiences a subtropical monsoon climate, characterized by four di
 The concept of Low Impact Development (LID) was first introduced in Maryland, USA, in the 1990s. The original intent of LID was to achieve "natural hydrology" through site layout and integrated control measures. This approach aims to balance predevelopment runoff, infiltration, and evapotranspiration, creating a "functionally equivalent hydrologic landscape."
 
 <figure>
-  <img src="./proj1_nanyang-assets/fig1.png" alt="Hydrological process" width="450">
+  <img src="./proj1_nanyang-assets/fig1.svg" alt="Hydrological process" width="463">
   <figcaption>Figure 1. Hydrological process of site designed in traditional way.</figcaption>
 </figure>
 
 A range of low-impact development facilities has been identified through previous experiences as essential tools for managing stormwater risk. These include permeable paving, infiltration trenches, underground stormwater drainage networks, bioretention units, rain and dry retention water bodies, and sunken green areas, among others. For this project, we have selected the five most common facilities: bioretention units, rain gardens, green roofs, infiltration paving, and grassed trenches.
 
 <figure>
-  <img src="./proj1_nanyang-assets/fig2.png" alt="Hydrological process" width="850">
+  <img src="./proj1_nanyang-assets/fig2.svg" alt="Hydrological process" width="850">
   <figcaption>Figure 2. Hydrological process of site with LID.</figcaption>
 </figure>
 
@@ -31,7 +31,7 @@ A range of low-impact development facilities has been identified through previou
 
 Multi-objective means that the optimization problem has two or more optimization objectives, and generally these optimization objectives are contradictory. The deployment of LID facilities in this project requires the lowest possible construction cost and the most efficient flood control capability, which is a typical multi-objective optimization problem.
 <figure>
-  <img src="./proj1_nanyang-assets/fig3.png" alt="Hydrological process" width="850">
+  <img src="./proj1_nanyang-assets/fig3.svg" alt="Hydrological process" width="850">
   <figcaption>Figure 3. LID allocation optimization procedure.</figcaption>
 </figure>
 
