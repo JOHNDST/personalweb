@@ -1,4 +1,4 @@
-# *Symbiotic Sity*
+# *Symbiotic City*
 
 *Authors: Shoubang Huang, **Yuxiang Dong**, Yueting Mao*   
 Faculty Advisor: Peiyao Hao  
