@@ -8,7 +8,7 @@ Checked against the source at `9ad665c`, which matches the live site of 2026-10-
 |---|---|
 | Paper accepted | `news.md`, `researchdata`, cover image, research page theme if relevant |
 | Paper gets volume or article number | `researchdata` `date` field |
-| Monthly peer reviews | `news.md` and `reviewData` on the About page |
+| Peer reviews | `data/reviews.csv`, then `node scripts/review-counts.js`. `news.md` only if the owner asks for an entry |
 | Talk, award, funding, tool, milestone | `news.md` |
 | New design project | `dataportfolio`, `public/content/<slug>.md`, images, optional 3D model |
 | Project wins an award | `award` field in `dataportfolio`, and `news.md` |
@@ -49,14 +49,40 @@ I presented my research in **[Conference 2026](https://...)**.
 
 The review badge reads its number from "finished **N** peer review(s)", so keep that phrase intact.
 
-## Peer review counts: `reviewData` in `src/pages/about/index.js`
+## Peer review record: `data/`
 
-`journals` and `completed` are parallel arrays: position N in one belongs to position N in the other. For a known journal, raise its number. For a new journal, append to the end of both. Totals, sorting and the chart are computed.
+`data/reviews.csv` is the long-term record. One row is one completed review round:
 
-- Baseline on the live site: 64 reviews, 26 journals, most for Ecological Indicators (12). After each update, check that the total rose by exactly the number of new reviews.
-- If the number of reviews is larger than the number of journals named, ask which journal had more than one.
-- Reuse the existing spelling of a journal. News says "Humanities & Social Sciences Communications" while the About list uses "and".
-- News entries add up to 59, and Open Research Europe (Dec 2024) is not in the About list. This gap is old. Do not "fix" it without asking.
+```csv
+id,journal,revision,month
+ABCDEF,"Journal, With a Comma",0,2026-06
+ABCDEF,"Journal, With a Comma",1,2026-08
+```
+
+| Column | Rule |
+|---|---|
+| `id` | Opaque code for a manuscript, capital letters. The owner keeps the title mapping. Do not try to resolve it or ask for it. |
+| `journal` | Full name, spelled as in earlier rows. In double quotes if it contains a comma. |
+| `revision` | 0 for the first submission, then 1, 2, 3. Gaps are normal. |
+| `month` | `YYYY-MM`. Never an exact day. |
+
+`id` plus `revision` is unique. Never add manuscript titles, manuscript numbers or exact days.
+
+`data/review-opening-counts.csv` (`journal,count`) holds 17 reviews in 10 journals that have no row-level record. It is a fixed starting point: new reviews go in `reviews.csv`, even for these journals. If the owner later supplies rows for reviews already counted here, lower the opening count by the same number.
+
+To add reviews:
+
+1. Append new rows at the end. Do not reorder or rewrite existing rows.
+2. Skip any `id` plus `revision` that already exists, and tell the owner which were skipped. If the month differs from the recorded one, say so.
+3. If an `id` already appears under a different journal, do not add the row. Tell the owner.
+4. Run `node scripts/review-counts.js`. It checks these rules and writes the totals to `src/pages/about/reviewCounts.json`. Commit that file, but never edit it by hand. It also runs before `yarn build` and `yarn start`, and stops them on an error.
+5. Check that the total rose by exactly the number of rows added.
+
+The About page summary, chart, axis and aria-label are all calculated from the totals. Only the totals go into the site bundle, not ids or months.
+
+- Baseline: 70 rows + 17 opening = 87 reviews, 27 journals, most for Ecological Indicators (16).
+- News says "Humanities & Social Sciences Communications" while the record uses "and".
+- News entries do not add up to the record, and Open Research Europe (Dec 2024) is in the news only. Do not "fix" this without asking.
 
 ## Papers: `researchdata` in `src/content_option.js`
 

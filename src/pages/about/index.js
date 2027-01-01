@@ -9,54 +9,21 @@ import {
 import profilePic from "../../images/headshot-800.jpg";
 import { CityGame } from "../../app/pages";
 import { ReviewBars } from "./ReviewBars";
+import reviewCounts from "./reviewCounts.json";
 import { DitherImage, PanelBar, PaperHeader, Reveal, SectionHead } from "../../components/paper";
 import { useInViewOnce } from "../research/lib/motion";
 
-const reviewData = {
-  journals: [
-    "City and Environment Interactions",
-    "Ecological Indicators",
-    "Ecosystem Services",
-    "Journal of Hydrology: Regional Studies",
-    "Environmental Modelling & Software",
-    "Environmental Challenges",
-    "Frontiers of Architectural Research",
-    "Land Use Policy",
-    "Landscape and Urban Planning",
-    "Resources, Environment and Sustainability",
-    "Urban Forestry & Urban Greening",
-    "Journal of Arid Environments",
-    "Journal of Environmental Management",
-    "Geoscience Letters",
-    "Environmental Management",
-    "Humanities and Social Sciences Communications",
-    "Scientific Reports",
-    "Discover Applied Sciences",
-    "Agroforestry Systems",
-    "Journal of Infrastructure Preservation and Resilience",
-    "Discover Computing",
-    "Discover Cities",
-    "Journal of Asian Architecture and Building Engineering",
-    "Habitat International",
-    "Computers, Environment and Urban Systems",
-    "Environmental Development",
-  ],
-  completed: [
-    4, 12, 2, 1, 2, 5, 1, 3, 2, 1, 1, 2, 8, 1, 2, 2, 3, 1, 1, 1, 1, 3, 2, 1, 1, 1,
-  ],
-};
+// Completed reviews per journal, totalled from data/ by scripts/review-counts.js.
+// Lowest count first, because the chart draws the last one at the top; equal
+// counts read alphabetically from the top.
+const sortedReviews = Object.entries(reviewCounts)
+  .sort(([a, x], [b, y]) => x - y || b.localeCompare(a));
 
-// Sort the data by descending order of completed reviews
-const sortedIndices = reviewData.completed
-  .map((value, index) => ({ value, index }))
-  .sort((a, b) => a.value - b.value)
-  .map(item => item.index);
+const sortedJournals = sortedReviews.map(([journal]) => journal);
+const sortedCompleted = sortedReviews.map(([, count]) => count);
 
-const sortedJournals = sortedIndices.map(index => reviewData.journals[index]);
-const sortedCompleted = sortedIndices.map(index => reviewData.completed[index]);
-
-const totalReviews = reviewData.completed.reduce((a, b) => a + b, 0);
-const totalJournals = reviewData.journals.length;
+const totalReviews = sortedCompleted.reduce((a, b) => a + b, 0);
+const totalJournals = sortedJournals.length;
 const topJournal = sortedJournals[sortedJournals.length - 1];
 const topCount = sortedCompleted[sortedCompleted.length - 1];
 
@@ -146,7 +113,7 @@ function GameWindow() {
 function ReviewChart({ narrow }) {
   const ref = useRef(null);
   const seen = useInViewOnce(ref, "0px 0px -15% 0px");
-  const height = narrow ? 720 : 760; // 26 journals at 16px
+  const height = narrow ? 720 : 760; // 27 journals at 16px
   return (
     <div ref={ref} className="about-chart" style={{ height }}>
       <ReviewBars labels={sortedJournals} values={sortedCompleted} grown={seen} narrow={narrow} height={height} />
